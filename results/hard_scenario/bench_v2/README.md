@@ -1558,6 +1558,50 @@ this worktree): the router and its fit, the evaluation of a composed policy with
 depth, the restoration network and its fits, the demos with restored depth, the evaluation with the restoration in
 the loop.
 
+### Code and start tests of section 15 (11/29 00:09 KST; no number of them is a result)
+
+New files, nothing existing changed: `policy/consensus_policy.py` (the router and the composed policy, on
+`policy/compose_policy.py`), `policy/train_consensus.py`, `policy/eval_consensus.py`, `scripts/run_consensus.sh`;
+`policy/depth_restore.py` (the recording of the true depth, the restoration network and its fits, the demo set with
+restored depth, the observation encoder that restores in evaluation mode).
+
+- *Policy consensus*, on the copy of 22 demos of `V2b_place`: three experts (colour, depth, thermal) trained two
+  epochs of three steps; the router fitted two epochs of five batches (its weights left the equal start: 0.35, 0.35,
+  0.30 on the training samples); the composed policy evaluated on two episodes with the router (the weights of every
+  decision are in `episodes.json`) and with equal weights. A first attempt of the router's fit stopped on a key
+  error: the configs stored in a checkpoint are resolved, so the dataset has its own copy of the observation keys;
+  fixed before this commit.
+- *Depth restoration*, on the same copy. The teacher run again on the demos' seeds gives the stored colour and depth
+  frames in 22 of 22 demos, so the true depth recorded next to them is that of the demos' frames. A fit of two folds
+  and the demo set with restored depth were made; the plain rgbdt policy with the restoring encoder trained two epochs
+  of three steps and was evaluated on two episodes, with `restore.pt` in place and without it (the restoration's
+  weights are in the policy's checkpoint and equal those of `restore.pt`). In training mode the encoder passes the
+  depth on unchanged, in evaluation mode it replaces it, on the 8-bit levels of the observation.
+- *What the recording shows about the level.* On a glass that the depth sensor "shows", the raw depth is a hole (no
+  reading; about 0.9 m from the true depth in the 8-bit image); on a glass it is blind to, it reads what is behind the
+  glass (0.07 to 0.16 m off). The glass covers about 25 of the 9216 pixels. Restoration therefore replaces a hole by
+  the glass's surface, which stands a few depth steps (7.8 mm each) in front of the table.
+
+**Commands, listed now.** All with the epochs and the learning rate that the tuning chooses for plain rgbdt, and the
+five test sets `TEST_SETS="j_cells11 k_cells11_heldout l_cells15_new m_cells15_new_heldout u_cells11_unseen"`.
+
+1. *The experts for depth and thermal (6 runs).* `GROUP=v2 TOPK=0 NTEST=55 NEVAL=660 TEST_SETS=... TAG=imagenet_s<seed>
+   EXTRA="training.seed=<seed> task.env_runner.test_set=j_cells11 task.env_runner.max_steps=240
+   policy.obs_encoder.rgb_model.weights=IMAGENET1K_V1" bash scripts/run_experiment.sh V2b_place <depth | thermal> 700`.
+2. *Policy consensus (3 lines, each after the three experts of its seed).* `GROUP=v2 NEVAL=660 TEST_SETS=... bash
+   scripts/run_consensus.sh V2b_place 700 <seed>`: the router's fit (30 epochs, batch 64, AdamW 1e-4, seed as the
+   run), the evaluation with the router, the evaluation with equal weights.
+3. *The restoration, before its runs.* `python policy/depth_restore.py truth results/data/sim_demos_V2b_place_700.zarr
+   --level V2b_place --out data/dr/V2b_place_700`, then `... fit ... --out data/dr/V2b_place_700` (four folds and the
+   fit on all demos; 15 epochs, batch 256, AdamW with a one-cycle schedule to 1e-3, L1 on all pixels plus 10 times
+   the L1 on the glass's pixels, a random shift of up to 6 pixels), then `... zarr ... --dst
+   results/data/sim_demos_V2b_place_700_dr.zarr`. The fit is judged on the training demos out of fold
+   (`report.txt`: the depth error on the glass's pixels and off them) and its settings may be changed on that, before
+   any policy is trained on its output; what is changed is written here. Nothing of a test set is read for it.
+4. *The reference (3 runs).* As 1 with `ZARR=results/data/sim_demos_V2b_place_700_dr.zarr TAG=dr_imagenet_s<seed>`,
+   the variant `rgbdt`, and in `EXTRA` also `policy.obs_encoder._target_=policy.depth_restore.RestoreDepthObsEncoder
+   +policy.obs_encoder.restore_ckpt=data/dr/V2b_place_700/restore.pt`.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
@@ -1565,7 +1609,8 @@ the loop.
 `sim/glass_optics.py` (section 12: the optical colour model of the glass, off by default), `sim/configs/V2_place_opt.yaml`.
 `measurements/` (their outputs of 11/26). `fits/` (the reports of the cue and angle fits of the frozen benchmark). T3's cue:
 `policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `policy/check_cue_env_two.py`,
-`policy/config/task/glass_pick_hcue4.yaml`, `fits/V2b_two_700/`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
+`policy/config/task/glass_pick_hcue4.yaml`, `fits/V2b_two_700/`. Section 15: `policy/consensus_policy.py`, `policy/train_consensus.py`,
+`policy/eval_consensus.py`, `scripts/run_consensus.sh`, `policy/depth_restore.py`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
 T2: `sim/assets/gen3_lite/align_scene.xml`, `sim/configs/V2_align.yaml`, `sim/env.py` (`ALIGN_OBJECTS`, `_mat_target`,
 `placed`), `sim/teacher.py` (`_plan_align`).
 Unseen objects: `sim/assets/gen3_lite/place_unseen_scene.xml`, test set `u_cells11_unseen`. T3:
