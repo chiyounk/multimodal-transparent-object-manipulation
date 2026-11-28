@@ -1626,6 +1626,28 @@ frames; if neither is, the correction is applied only where a mask of the glass 
 on, and that form is fitted and reported in the same way before it is used. Then the four folds and the fit on all
 demos are made with the chosen form. The report of the first fit is kept as `report_first_loss.txt`.
 
+*The two trials (11/29 02:19 to 03:07 KST): neither network learned to restore.* With a glass pixel counting 1 time
+and 5 times another pixel, the loss stays at the level of the raw depth from the first epoch to the last (0.00093 to
+0.00078; 0.00327 to 0.00316), and the restored depth of fold 0 is the raw depth, pixel for pixel: 468 mm on the
+glass, 0.996 exact off it, in both (`fits/V2b_place_700_dr/report_fold0_w0_e15.txt`, `..._w4_e15.txt`). An L1 over
+9216 pixels of which about 25 are to be changed holds the network at "no correction".
+
+*What the rule of 02:20 says, and why it is not followed to the letter.* Both trials have 0.99 of the pixels off the
+glass exact, and they tie on the glass, so the rule would take K = 0: a restoration that restores nothing, and a
+reference that is the plain rgbdt policy under another name. The rule assumed that a fit restores and asked only how
+much it disturbs; it had no clause for a fit that does not train. Its last clause is taken instead: the correction
+applied only where a mask of the glass that the network predicts is on. This is a choice after seeing the trials,
+on training demos, about a reference, and is said as that.
+
+*The gated form, and what it has to show (written 11/29 03:08 KST, before its trial is run).* The network gives a mask of the
+glass (cross-entropy to the glass's true pixels) and a correction of the depth (L1 to the true depth, on the glass's
+true pixels); the restored depth is the raw depth plus the correction where the network's own mask is on, so a pixel
+the network does not take for glass keeps its raw depth. One trial on fold 0, 15 epochs. It is used if, on fold 0,
+(a) at least 0.99 of the pixels off the glass are exact, (b) the error on the glass's pixels over all frames is below
+that of the raw depth in every cell, and (c) it is at most two depth steps (15.7 mm) in the cells in which the depth
+sensor shows the glass (0, 1, 3, 5; the first fit reached 7 mm there). Then the four folds and the fit on all demos
+are made with it. If it fails one of the three, no further form is tried before the user is told.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
