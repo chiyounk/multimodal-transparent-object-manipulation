@@ -1469,6 +1469,25 @@ both at the same glass 0.06 and 0.06 against 0.07 and 0.06. The release cues: bo
 both at the same coaster 0.17 and 0.17. The env gives the cues of the fits: the numbers are those of the training demos
 out of fold (0.53 and 0.57; 0.41 and 0.49), a few points higher.
 
+**Start tests of the runs of T3 with a cue** (11/28 23:12 to 23:45 KST; no number of them is a result). On a copy of
+24 of the 700 demos of `V2b_two` (two per pair-cell, with the matching rows of the six cue files), `cue` with the four
+cues of form A and with those of the one network each trained two epochs of three steps with a rollout of two episodes
+(`training.debug=true`, `task=glass_pick_hcue4`), and their checkpoints were evaluated on two episodes of `j_pairs12`
+and of `k_pairs12_heldout`. Both trained, saved and evaluated with the code as it is; the env computes the four cues
+at reset.
+
+**Checkpoints of finished runs** (decision of the user 11/28 23:25 KST: what is not needed may go). A checkpoint of
+5.9 GB holds the raw weights (1.5 GB), the EMA weights (1.5 GB) and the optimizer state (3.0 GB); every script that
+loads a checkpoint evaluates the EMA weights when they are present. `python policy/slim_checkpoint.py <checkpoints>`
+(new) replaces a checkpoint by a file with the config, the pickles and the EMA weights only, after reading the new
+file back and comparing every EMA tensor with the source. Done 11/28 23:29 to 23:35 KST for the 98 checkpoints of
+finished runs of the first version (all 98 compared equal; the disk went from 356 to 714 GB free); checkpoints of runs
+in progress were not touched. From here on a run's checkpoint is replaced in the same way once its evaluations are
+written. A finished run is evaluated from such a file as before; training cannot be resumed from it, which no part of
+this project does. Checked before on one checkpoint: the same 22 episodes with the full file, with the copy and with
+the full file again gave the same outcome in 22 of 22 (full, full) and 21 of 22 (full, copy), with distances that
+differ between any two evaluations: an evaluation is not repeatable to the last digit, with either file.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
