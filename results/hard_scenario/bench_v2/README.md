@@ -1676,6 +1676,28 @@ fit was (7 mm). What keeps the mean above 15.7 mm are the 3 of 100 glass pixels,
 mask leaves as they are: in those cells such a pixel is a hole and counts with about 830 mm. Whether the form is used
 as it is, fitted for more epochs and checked against the same three, or replaced, is with the user.
 
+*Decision of the user (11/29, read 11/29 06:04 KST): the same form fitted for 30 epochs and checked against the same three.*
+One trial on fold 0, gated form, `--epochs 30`, nothing else changed (`python policy/depth_restore.py fit ...
+--only_fold 0 --epochs 30`). If (a), (b) and (c) hold, the four folds and the fit on all demos are made with 30
+epochs and the demo set with restored depth is written; command 3 of the listing then reads 30 epochs. If one of them
+does not hold, the user is told and nothing further is fitted. Written before the trial is started.
+
+*The trial with 30 epochs (11/29 06:05 to 06:51 KST; `fits/V2b_place_700_dr/report_fold0_gated_e30.txt`): (a) and
+(b) hold, (c) does not, by about one millimetre.*
+
+| | 15 epochs | 30 epochs | asked |
+|---|---|---|---|
+| (a) pixels off the glass that are exact | 0.996 | 0.996 | at least 0.99 |
+| (b) error on the glass below the raw depth in every cell | yes | yes (9.5 to 33.7 mm against 135 to 834 mm) | yes |
+| (c) error on the glass in cells 0, 1, 3, 5 | 18.8, 20.4, 21.2, 18.6 mm | 14.9, 16.3, 16.8, 16.7 mm | at most 15.7 mm |
+| glass pixels with the mask on, those cells | 0.97 | 0.975 | |
+| error where the mask is on, those cells | 6.6 to 7.7 mm | 5.0 to 5.9 mm | |
+
+The loss is flat at the end (0.00364, 0.00362, 0.00361). As fixed before the trial, the script stopped: the four folds
+and the fit on all demos are not made, and the user is told (11/29 06:52 KST). What is left above the line are the 2 to 3 of
+100 glass pixels that the mask does not take, each counted with the hole's 830 mm; where the mask is on the restored
+depth is 5 to 6 mm from the true one.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
