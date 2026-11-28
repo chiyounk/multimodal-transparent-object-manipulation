@@ -1,0 +1,23 @@
+# data/hcue/V2b_two_700 on j_pairs12 of V2b_two, 360 episodes: the cues at reset
+
+## Grasp cues
+
+| design | scenes | n | first: within 1.5 / 5 cm | second: within 1.5 / 5 cm | both within 1.5 cm | 5 cm: both at their own glass | both at the same glass | swapped |
+|---|---|---|---|---|---|---|---|---|
+| a map and a gate per sensor | the same sensors show both (0-3, 10) | 150 | 0.77 / 0.90 | 0.83 / 0.94 | 0.67 | 0.87 | 0.04 | 0.03 |
+| a map and a gate per sensor | different sensors show them (4-9) | 180 | 0.66 / 0.79 | 0.64 / 0.81 | 0.48 | 0.73 | 0.07 | 0.04 |
+| a map and a gate per sensor | the first fully, the second faintly (11) | 30 | 0.83 / 0.93 | 0.83 / 0.90 | 0.73 | 0.87 | 0.10 | 0.03 |
+| a map and a gate per sensor | all | 360 | 0.72 / 0.85 | 0.74 / 0.87 | 0.58 | 0.80 | 0.06 | 0.03 |
+| one network | the same sensors show both (0-3, 10) | 150 | 0.79 / 0.89 | 0.81 / 0.92 | 0.71 | 0.86 | 0.05 | 0.04 |
+| one network | different sensors show them (4-9) | 180 | 0.69 / 0.84 | 0.71 / 0.87 | 0.57 | 0.81 | 0.09 | 0.07 |
+| one network | the first fully, the second faintly (11) | 30 | 0.87 / 0.93 | 0.87 / 0.90 | 0.83 | 0.90 | 0.03 | 0.03 |
+| one network | all | 360 | 0.74 / 0.87 | 0.76 / 0.89 | 0.65 | 0.84 | 0.07 | 0.06 |
+
+## Release cues (shared by both designs; against the centre of the coaster, 5 cm)
+
+| scenes | first: at its own coaster / at the other | second: at its own / at the other | both at their own | both at the same coaster |
+|---|---|---|---|---|
+| the same sensors show both (0-3, 10) | 0.81 / 0.17 | 0.79 / 0.17 | 0.69 | 0.15 |
+| different sensors show them (4-9) | 0.76 / 0.22 | 0.72 / 0.25 | 0.62 | 0.19 |
+| the first fully, the second faintly (11) | 0.90 / 0.10 | 0.90 / 0.10 | 0.87 | 0.07 |
+| all | 0.79 / 0.19 | 0.76 / 0.20 | 0.67 | 0.17 |

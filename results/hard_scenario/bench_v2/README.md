@@ -1431,13 +1431,141 @@ network as its control as on T1 and T2; another form; or the one network as the 
 the form with an order learned in a second step would address cues on the wrong glass, which both designs have at the
 same rate, so it is not what separates them; form A is the method unchanged, with no part made for T3.
 
+### Decision of the user (11/28 23:10 KST): form A as it is
+
+The method's cue on T3 is form A: the four cues, each fitted as the cue of T1 is, with nothing made for T3. The one
+network is its control as on T1 and T2. The fits of step 1 are the fits of the benchmark (`data/hcue/V2b_two_700_g1`,
+`_r1`, `_g2`, `_r2` for the method; `_g1_early` and `_g2_early` with the same `_r1` and `_r2` for the one network);
+they are not made again. No other form is fitted.
+
+**The runs of T3 with a cue, listed 11/28 23:12 KST** (the six runs that part A 2 of section 13 left open; names as the
+read-out `policy/readout_v2_full.py` expects them):
+
+| run | cue folders (`task.hcue_dir`, `hcue_dir2`, `hcue_dir3`, `hcue_dir4`) |
+|---|---|
+| `V2b_two_rgbdt_700demos_hcg2_cue_s<42 | 43 | 44>` | `data/hcue/V2b_two_700_g1`, `_r1`, `_g2`, `_r2` |
+| `V2b_two_rgbdt_700demos_hcg2_cue_early_s<42 | 43 | 44>` | `data/hcue/V2b_two_700_g1_early`, `_r1`, `_g2_early`, `_r2` |
+
+`GROUP=v2 TOPK=0 NTEST=60 NEVAL=360 TEST_SETS="j_pairs12 k_pairs12_heldout" TAG=<hcg2_cue | hcg2_cue_early>_s<seed>
+TRAIN="policy/train_cuegate.sh cue" EXTRA="training.seed=<seed> task.env_runner.test_set=j_pairs12
+task.env_runner.max_steps=480 task=glass_pick_hcue4 task.hcue_dir=... task.hcue_dir2=... task.hcue_dir3=...
+task.hcue_dir4=..." bash scripts/run_experiment.sh V2b_two rgbdt 700`, with the epochs and the learning rate that the
+tuning chooses for `cue` and for the one network (section 13, part A 1). The task file with four cues is
+`policy/config/task/glass_pick_hcue4.yaml` (new; `CUES` is not set, the task is given in `EXTRA`). They run in the
+order of section 13: after the plain baselines of T3, seed 42 first.
+
+**Known before these runs, from step 1:** on the training demos both grasp cues are right in 0.53 of the demos for
+form A and 0.57 for the one network, and where different sensors show the two glasses in 0.41 against 0.49. The
+read-out of section 13 is unchanged: item 3 (against the best baseline of every pair-cell) is the claim, item 4 says
+whether `cue` is above the one network; a task on which either does not hold is reported as such.
+
+**The cues at reset on the test scenes** (11/28 23:19 KST; `python policy/check_cue_env_two.py --test_set <set>`, new: the path
+a policy is evaluated through, no policy; the positions and the plan are read from the simulator for this report
+only): [`fits/V2b_two_700/env_j_pairs12.txt`](fits/V2b_two_700/env_j_pairs12.txt),
+[`env_k_pairs12_heldout.txt`](fits/V2b_two_700/env_k_pairs12_heldout.txt), 360 scenes each. Both grasp cues within
+1.5 cm of their own glass: form A 0.58 and 0.56, the one network 0.65 and 0.62; where different sensors show the two
+glasses 0.48 and 0.46 against 0.57 and 0.53. With 5 cm: both at their own glass 0.80 and 0.77 against 0.84 and 0.81,
+both at the same glass 0.06 and 0.06 against 0.07 and 0.06. The release cues: both at their own coaster 0.67 and 0.68,
+both at the same coaster 0.17 and 0.17. The env gives the cues of the fits: the numbers are those of the training demos
+out of fold (0.53 and 0.57; 0.41 and 0.49), a few points higher.
+
+**Start tests of the runs of T3 with a cue** (11/28 23:12 to 23:45 KST; no number of them is a result). On a copy of
+24 of the 700 demos of `V2b_two` (two per pair-cell, with the matching rows of the six cue files), `cue` with the four
+cues of form A and with those of the one network each trained two epochs of three steps with a rollout of two episodes
+(`training.debug=true`, `task=glass_pick_hcue4`), and their checkpoints were evaluated on two episodes of `j_pairs12`
+and of `k_pairs12_heldout`. Both trained, saved and evaluated with the code as it is; the env computes the four cues
+at reset.
+
+**Checkpoints of finished runs** (decision of the user 11/28 23:25 KST: what is not needed may go). A checkpoint of
+5.9 GB holds the raw weights (1.5 GB), the EMA weights (1.5 GB) and the optimizer state (3.0 GB); every script that
+loads a checkpoint evaluates the EMA weights when they are present. `python policy/slim_checkpoint.py <checkpoints>`
+(new) replaces a checkpoint by a file with the config, the pickles and the EMA weights only, after reading the new
+file back and comparing every EMA tensor with the source. Done 11/28 23:29 to 23:35 KST for the 98 checkpoints of
+finished runs of the first version (all 98 compared equal; the disk went from 356 to 714 GB free); checkpoints of runs
+in progress were not touched. From here on a run's checkpoint is replaced in the same way once its evaluations are
+written. A finished run is evaluated from such a file as before; training cannot be resumed from it, which no part of
+this project does. Checked before on one checkpoint: the same 22 episodes with the full file, with the copy and with
+the full file again gave the same outcome in 22 of 22 (full, full) and 21 of 22 (full, copy), with distances that
+differ between any two evaluations: an evaluation is not repeatable to the last digit, with either file.
+
+## 15. Two additions on T1: policy consensus and depth restoration (decision of the user 11/28; listed 11/28 23:46 KST, before anything of it is written, fitted or run)
+
+The two nearest alternatives in the literature that part B did not have: a policy per sensor composed with learned
+weights (Multi-Modal Policy Consensus: Chen et al., arXiv 2509.23468), and restoring the depth of the transparent
+object for a downstream module (ClearGrasp: Sajjan et al., ICRA 2020; TransCG: Fang et al., RA-L 2022). T1 only, as
+part B. When this is listed no run of the frozen benchmark has a test result (the tuning runs are in training).
+Nothing of section 13 is changed except the set of baselines of T1, which grows (below).
+
+**A. Policy consensus, a baseline.**
+
+- *Experts.* Three plain policies, one per sensor (colour, depth, thermal; each with the joint angles), each trained
+  on its own on the 700 demos with the benchmark's protocol and the setting the tuning chooses for plain rgbdt
+  (`bash scripts/run_experiment.sh V2b_place <rgb | depth | thermal> 700` with `TAG=imagenet_s<seed>`). The colour
+  expert is the plain rgb run of part A; depth and thermal are six new runs (seeds 42, 43, 44), evaluated on the five
+  test sets as every run of T1 is.
+- *Composition, the paper's rule.* At every denoising step the experts' noise predictions of the same noisy action
+  sequence are added with weights that sum to one, eps = sum_i w_i eps_i.
+- *Router.* A network from the experts' conditioning embeddings of the current observation (each expert's own encoder
+  output: its image features and the joints) to three weights (softmax), trained on the 700 demos with the experts
+  frozen and the denoising loss of the composed prediction; its last layer starts at zero, which is equal weights.
+- *Also evaluated with fixed equal weights* (the paper's ablation, and the composition of sensor policies in PoCo and
+  in modality-composable diffusion policy).
+- *Where the paper gives nothing, or this differs from it, said now.* One expert per sensor (the paper has two
+  sub-policies per modality; how they are split is not in its text). The paper gives no loss, architecture, optimizer
+  or schedule for the router and does not say whether the experts are frozen while it is trained: the choices above
+  are ours (two hidden layers of 256, AdamW 1e-4, batch 64, 30 epochs, the last state evaluated). No code of the
+  paper was found.
+- *Seeds.* The consensus of seed s composes the three experts of seed s, with a router fitted with seed s.
+
+**B. Depth restoration, then the plain policy: a reference that is trained with ground truth of the simulator.**
+
+- *Restoration.* A network from the colour image and the raw depth image to the depth image (direct regression, as
+  DFNet of TransCG; the inputs of the literature, no thermal image). Its target is the simulator's depth with the glass
+  as a surface, in the encoding of the observation (8 bits over 2 m, 96 x 96), for every frame of the 700 training
+  demos: the scripted teacher is run again on the demos' seeds with the true depth recorded next to the sensor
+  images, and the frames are checked against the stored demos.
+- *Used as the cue is.* Four fits out of fold give the restored depth of the training demos; a fit on all demos
+  restores the depth at evaluation.
+- *Policy.* Plain rgbdt on colour, restored depth, thermal and joints: ImageNet encoders, the benchmark's protocol,
+  the setting of plain rgbdt, seeds 42, 43, 44, the five test sets, with the restoration applied to every observation
+  at evaluation.
+- *Why the downstream module is the benchmark's policy and not a geometric grasp planner.* In the literature the
+  module after the restoration is learned as well (a grasp detector on the point cloud in TransCG, a pixel-wise pick
+  network in ClearGrasp). The observation's depth is 8 bits over 2 m (7.8 mm per step) at about 6 mm per pixel; a
+  planner computing the grasp from it would be limited by the benchmark's image format and not by the restoration.
+- *Why it is a reference and not a baseline.* It is trained with the true depth of the glass, which the simulator
+  gives and a set of demos does not; no baseline and not the method use anything of the kind (decision of 11/20). It
+  stands next to the true grasp point in the cue: what ground truth buys. It is in the tables, `cue` is compared with
+  it, and it is not among the baselines of item 3.
+- *Reported with it, no choice depends on it:* the error of the restored depth on the glass's pixels, per cell, on the
+  training demos out of fold.
+
+**Read-out, fixed now** (`policy/readout_v2_full.py`, changed with this commit; on the pilot's runs its output is the
+one of before but for the list of runs that do not exist yet). The baselines of T1 for item 3 of section 13 are: the
+four plain baselines, plain depth, plain thermal, the three of part B (self-attention fusion, sensor dropout, MS-Bot),
+policy consensus with the router and with equal weights. More baselines can only raise what `cue` is measured
+against. Item 4 gets: the router against equal weights, the router against plain rgbdt, `cue` against the reference
+with restored depth, that reference against plain rgbdt. No verdict depends on the reference.
+
+**Runs** (names as the read-out expects them; commands listed with the start tests, before they are queued):
+`V2b_place_<depth | thermal>_700demos_imagenet_s<seed>` (6 training runs), `V2b_place_rgbdt_700demos_consensus_s<seed>`
+and `..._consensus_equal_s<seed>` (3 router fits, 6 evaluations), `V2b_place_rgbdt_700demos_dr_imagenet_s<seed>` (5
+restoration fits, 3 training runs with their evaluations). About 125 GPU hours. They run after the runs of T1 of part
+A and the twelve runs of part B listed in section 13.
+
+**Code that is to be written** (new files only, the existing ones are not changed while runs are in training from
+this worktree): the router and its fit, the evaluation of a composed policy with a router; the recording of the true
+depth, the restoration network and its fits, the demos with restored depth, the evaluation with the restoration in
+the loop.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
 `real_data/findability.py` (sections 11 and 12: the checks against real images), `real_check/` (their read-outs).
 `sim/glass_optics.py` (section 12: the optical colour model of the glass, off by default), `sim/configs/V2_place_opt.yaml`.
 `measurements/` (their outputs of 11/26). `fits/` (the reports of the cue and angle fits of the frozen benchmark). T3's cue:
-`policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `fits/V2b_two_700/`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
+`policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `policy/check_cue_env_two.py`,
+`policy/config/task/glass_pick_hcue4.yaml`, `fits/V2b_two_700/`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
 T2: `sim/assets/gen3_lite/align_scene.xml`, `sim/configs/V2_align.yaml`, `sim/env.py` (`ALIGN_OBJECTS`, `_mat_target`,
 `placed`), `sim/teacher.py` (`_plan_align`).
 Unseen objects: `sim/assets/gen3_lite/place_unseen_scene.xml`, test set `u_cells11_unseen`. T3:

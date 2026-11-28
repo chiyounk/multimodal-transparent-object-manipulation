@@ -7,10 +7,13 @@ episodes.json files of the final evaluations (no new runs):
 Per task (T1 V2b_place, T2 V2b_align, T3 V2b_two), seeds 42, 43 and 44:
   1. the macro average of every run per seed, its mean and standard deviation;
   2. success per cell (T3: per pair) over the seeds, and per cell the best baseline: the one with the highest success
-     over its seeds among the plain baselines and the baselines from the literature (a tie goes to the first listed);
+     over its seeds among the plain baselines and the baselines from the literature (a tie goes to the first listed).
+     On T1 the baselines include the two single-sensor policies and the two forms of policy consensus (section 15);
+     the reference with restored depth is in the tables and is no baseline;
   3. `cue` against the best baseline of every cell, and the verdict "better in nearly every case": it holds when no
      cell is below its best baseline and the macro average is above that of every baseline;
-  4. `cue` against plain rgbdt and against the one network, over all episodes and per cell;
+  4. `cue` against plain rgbdt and against the one network, over all episodes and per cell; on T1 also `cue` against
+     the reference with restored depth (section 15; no verdict depends on it);
   5. the generalisation sets (the 15 combinations of states that are in no cell; glass shapes that are in no training
      set): the macro average of every run, `cue` against plain rgbdt and against the one network;
   6. the layout reference (plain rgbdt trained and tested on the level's scenes with the glass in no image).
@@ -33,8 +36,12 @@ NOGLASS = {"T1": ("w_noglass", "x_noglass_heldout"), "T2": ("w_noglass", "x_nogl
            "T3": ("w_noglass_pairs", "x_noglass_pairs_heldout")}
 PLAIN = {"plain rgbdt": "rgbdt_{n}demos_imagenet", "plain rgbd": "rgbd_{n}demos_imagenet",
          "plain rgbt": "rgbt_{n}demos_imagenet", "plain rgb": "rgb_{n}demos_imagenet"}
+PLAIN1 = {"plain depth": "depth_{n}demos_imagenet", "plain thermal": "thermal_{n}demos_imagenet"}    # T1 only (section 15)
 LIT = {"self-attention fusion (MulSA)": "rgbdt_{n}demos_mulsa", "sensor dropout": "rgbdt_{n}demos_dropout_imagenet",
-       "stage-guided fusion (MS-Bot)": "rgbdt_{n}demos_msbot"}              # T1 only
+       "stage-guided fusion (MS-Bot)": "rgbdt_{n}demos_msbot",
+       "policy consensus (router)": "rgbdt_{n}demos_consensus",
+       "policy consensus (equal weights)": "rgbdt_{n}demos_consensus_equal"}                              # T1 only
+REF = {"restored depth (ground truth), then plain rgbdt": "rgbdt_{n}demos_dr_imagenet"}       # T1 only; a reference, no baseline
 CUE = {"T1": "rgbdt_{n}demos_hcg2_cue", "T2": "rgbdt_{n}demos_hcg2a_cue", "T3": "rgbdt_{n}demos_hcg2_cue"}
 OTHER = {"second policy (ACT head)": "rgbdt_{n}demos_act", "second policy with the cue": "rgbdt_{n}demos_act_cue"}  # T1 only
 OPEN_CELLS = {"T1": (9,), "T2": (), "T3": ()}        # T2: the pilot's `cue` run solved cell 9 (0.417)
@@ -112,8 +119,9 @@ def main(root, seeds, suffix, only):
             return ({k: v for k, v in out.items() if all(x is not None for x in v)},
                     [k for k, v in out.items() if any(x is None for x in v)])
 
-        named = {**PLAIN, **(LIT if task == "T1" else {}), "`cue`": CUE[task], "one network": CUE[task] + "_early",
-                 **(OTHER if task == "T1" else {})}
+        t1 = task == "T1"
+        named = {**PLAIN, **(PLAIN1 if t1 else {}), **(LIT if t1 else {}), "`cue`": CUE[task],
+                 "one network": CUE[task] + "_early", **(OTHER if t1 else {}), **(REF if t1 else {})}
         runs, missing = get(named)
         print(f"# {task}: {level}, {n} demos, seeds {seeds}, test sets {', '.join(sets)}\n")
         if missing:
@@ -133,7 +141,7 @@ def main(root, seeds, suffix, only):
             sd = f"{np.std(m, ddof=1):.3f}" if len(m) > 1 else "-"
             print(f"| {k} | " + " | ".join(f"{x:.3f}" for x in m) + f" | {np.mean(m):.3f} | {sd} |")
 
-        base = [k for k in runs if k in PLAIN or k in LIT]
+        base = [k for k in runs if k in PLAIN or k in PLAIN1 or k in LIT]
         print("\n## 2. Success per cell over the seeds, and the best baseline of every cell\n")
         print("| cell | " + " | ".join(runs) + " | best baseline | which |\n|---|" + "---|" * (len(runs) + 2))
         best = {}
@@ -166,7 +174,10 @@ def main(root, seeds, suffix, only):
 
         print("\n## 4. `cue` against plain rgbdt and against the one network\n")
         for a, b in (("`cue`", "plain rgbdt"), ("`cue`", "one network"), ("one network", "plain rgbdt"),
-                     ("second policy with the cue", "second policy (ACT head)")):
+                     ("second policy with the cue", "second policy (ACT head)"),
+                     ("policy consensus (router)", "policy consensus (equal weights)"),
+                     ("policy consensus (router)", "plain rgbdt"), ("`cue`", next(iter(REF))),
+                     (next(iter(REF)), "plain rgbdt")):
             if a in runs and b in runs:
                 against(a, runs[a], b, runs[b], cs)
 
