@@ -1676,6 +1676,12 @@ fit was (7 mm). What keeps the mean above 15.7 mm are the 3 of 100 glass pixels,
 mask leaves as they are: in those cells such a pixel is a hole and counts with about 830 mm. Whether the form is used
 as it is, fitted for more epochs and checked against the same three, or replaced, is with the user.
 
+*Decision of the user (11/29, read 11/29 06:04 KST): the same form fitted for 30 epochs and checked against the same three.*
+One trial on fold 0, gated form, `--epochs 30`, nothing else changed (`python policy/depth_restore.py fit ...
+--only_fold 0 --epochs 30`). If (a), (b) and (c) hold, the four folds and the fit on all demos are made with 30
+epochs and the demo set with restored depth is written; command 3 of the listing then reads 30 epochs. If one of them
+does not hold, the user is told and nothing further is fitted. Written before the trial is started.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
