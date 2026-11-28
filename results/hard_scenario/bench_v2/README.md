@@ -1459,13 +1459,24 @@ form A and 0.57 for the one network, and where different sensors show the two gl
 read-out of section 13 is unchanged: item 3 (against the best baseline of every pair-cell) is the claim, item 4 says
 whether `cue` is above the one network; a task on which either does not hold is reported as such.
 
+**The cues at reset on the test scenes** (11/28 23:19 KST; `python policy/check_cue_env_two.py --test_set <set>`, new: the path
+a policy is evaluated through, no policy; the positions and the plan are read from the simulator for this report
+only): [`fits/V2b_two_700/env_j_pairs12.txt`](fits/V2b_two_700/env_j_pairs12.txt),
+[`env_k_pairs12_heldout.txt`](fits/V2b_two_700/env_k_pairs12_heldout.txt), 360 scenes each. Both grasp cues within
+1.5 cm of their own glass: form A 0.58 and 0.56, the one network 0.65 and 0.62; where different sensors show the two
+glasses 0.48 and 0.46 against 0.57 and 0.53. With 5 cm: both at their own glass 0.80 and 0.77 against 0.84 and 0.81,
+both at the same glass 0.06 and 0.06 against 0.07 and 0.06. The release cues: both at their own coaster 0.67 and 0.68,
+both at the same coaster 0.17 and 0.17. The env gives the cues of the fits: the numbers are those of the training demos
+out of fold (0.53 and 0.57; 0.41 and 0.49), a few points higher.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
 `real_data/findability.py` (sections 11 and 12: the checks against real images), `real_check/` (their read-outs).
 `sim/glass_optics.py` (section 12: the optical colour model of the glass, off by default), `sim/configs/V2_place_opt.yaml`.
 `measurements/` (their outputs of 11/26). `fits/` (the reports of the cue and angle fits of the frozen benchmark). T3's cue:
-`policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `fits/V2b_two_700/`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
+`policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `policy/check_cue_env_two.py`,
+`policy/config/task/glass_pick_hcue4.yaml`, `fits/V2b_two_700/`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
 T2: `sim/assets/gen3_lite/align_scene.xml`, `sim/configs/V2_align.yaml`, `sim/env.py` (`ALIGN_OBJECTS`, `_mat_target`,
 `placed`), `sim/teacher.py` (`_plan_align`).
 Unseen objects: `sim/assets/gen3_lite/place_unseen_scene.xml`, test set `u_cells11_unseen`. T3:
