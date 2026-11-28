@@ -1488,6 +1488,76 @@ this project does. Checked before on one checkpoint: the same 22 episodes with t
 the full file again gave the same outcome in 22 of 22 (full, full) and 21 of 22 (full, copy), with distances that
 differ between any two evaluations: an evaluation is not repeatable to the last digit, with either file.
 
+## 15. Two additions on T1: policy consensus and depth restoration (decision of the user 11/28; listed 11/28 23:46 KST, before anything of it is written, fitted or run)
+
+The two nearest alternatives in the literature that part B did not have: a policy per sensor composed with learned
+weights (Multi-Modal Policy Consensus: Chen et al., arXiv 2509.23468), and restoring the depth of the transparent
+object for a downstream module (ClearGrasp: Sajjan et al., ICRA 2020; TransCG: Fang et al., RA-L 2022). T1 only, as
+part B. When this is listed no run of the frozen benchmark has a test result (the tuning runs are in training).
+Nothing of section 13 is changed except the set of baselines of T1, which grows (below).
+
+**A. Policy consensus, a baseline.**
+
+- *Experts.* Three plain policies, one per sensor (colour, depth, thermal; each with the joint angles), each trained
+  on its own on the 700 demos with the benchmark's protocol and the setting the tuning chooses for plain rgbdt
+  (`bash scripts/run_experiment.sh V2b_place <rgb | depth | thermal> 700` with `TAG=imagenet_s<seed>`). The colour
+  expert is the plain rgb run of part A; depth and thermal are six new runs (seeds 42, 43, 44), evaluated on the five
+  test sets as every run of T1 is.
+- *Composition, the paper's rule.* At every denoising step the experts' noise predictions of the same noisy action
+  sequence are added with weights that sum to one, eps = sum_i w_i eps_i.
+- *Router.* A network from the experts' conditioning embeddings of the current observation (each expert's own encoder
+  output: its image features and the joints) to three weights (softmax), trained on the 700 demos with the experts
+  frozen and the denoising loss of the composed prediction; its last layer starts at zero, which is equal weights.
+- *Also evaluated with fixed equal weights* (the paper's ablation, and the composition of sensor policies in PoCo and
+  in modality-composable diffusion policy).
+- *Where the paper gives nothing, or this differs from it, said now.* One expert per sensor (the paper has two
+  sub-policies per modality; how they are split is not in its text). The paper gives no loss, architecture, optimizer
+  or schedule for the router and does not say whether the experts are frozen while it is trained: the choices above
+  are ours (two hidden layers of 256, AdamW 1e-4, batch 64, 30 epochs, the last state evaluated). No code of the
+  paper was found.
+- *Seeds.* The consensus of seed s composes the three experts of seed s, with a router fitted with seed s.
+
+**B. Depth restoration, then the plain policy: a reference that is trained with ground truth of the simulator.**
+
+- *Restoration.* A network from the colour image and the raw depth image to the depth image (direct regression, as
+  DFNet of TransCG; the inputs of the literature, no thermal image). Its target is the simulator's depth with the glass
+  as a surface, in the encoding of the observation (8 bits over 2 m, 96 x 96), for every frame of the 700 training
+  demos: the scripted teacher is run again on the demos' seeds with the true depth recorded next to the sensor
+  images, and the frames are checked against the stored demos.
+- *Used as the cue is.* Four fits out of fold give the restored depth of the training demos; a fit on all demos
+  restores the depth at evaluation.
+- *Policy.* Plain rgbdt on colour, restored depth, thermal and joints: ImageNet encoders, the benchmark's protocol,
+  the setting of plain rgbdt, seeds 42, 43, 44, the five test sets, with the restoration applied to every observation
+  at evaluation.
+- *Why the downstream module is the benchmark's policy and not a geometric grasp planner.* In the literature the
+  module after the restoration is learned as well (a grasp detector on the point cloud in TransCG, a pixel-wise pick
+  network in ClearGrasp). The observation's depth is 8 bits over 2 m (7.8 mm per step) at about 6 mm per pixel; a
+  planner computing the grasp from it would be limited by the benchmark's image format and not by the restoration.
+- *Why it is a reference and not a baseline.* It is trained with the true depth of the glass, which the simulator
+  gives and a set of demos does not; no baseline and not the method use anything of the kind (decision of 11/20). It
+  stands next to the true grasp point in the cue: what ground truth buys. It is in the tables, `cue` is compared with
+  it, and it is not among the baselines of item 3.
+- *Reported with it, no choice depends on it:* the error of the restored depth on the glass's pixels, per cell, on the
+  training demos out of fold.
+
+**Read-out, fixed now** (`policy/readout_v2_full.py`, changed with this commit; on the pilot's runs its output is the
+one of before but for the list of runs that do not exist yet). The baselines of T1 for item 3 of section 13 are: the
+four plain baselines, plain depth, plain thermal, the three of part B (self-attention fusion, sensor dropout, MS-Bot),
+policy consensus with the router and with equal weights. More baselines can only raise what `cue` is measured
+against. Item 4 gets: the router against equal weights, the router against plain rgbdt, `cue` against the reference
+with restored depth, that reference against plain rgbdt. No verdict depends on the reference.
+
+**Runs** (names as the read-out expects them; commands listed with the start tests, before they are queued):
+`V2b_place_<depth | thermal>_700demos_imagenet_s<seed>` (6 training runs), `V2b_place_rgbdt_700demos_consensus_s<seed>`
+and `..._consensus_equal_s<seed>` (3 router fits, 6 evaluations), `V2b_place_rgbdt_700demos_dr_imagenet_s<seed>` (5
+restoration fits, 3 training runs with their evaluations). About 125 GPU hours. They run after the runs of T1 of part
+A and the twelve runs of part B listed in section 13.
+
+**Code that is to be written** (new files only, the existing ones are not changed while runs are in training from
+this worktree): the router and its fit, the evaluation of a composed policy with a router; the recording of the true
+depth, the restoration network and its fits, the demos with restored depth, the evaluation with the restoration in
+the loop.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
