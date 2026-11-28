@@ -1602,6 +1602,80 @@ five test sets `TEST_SETS="j_cells11 k_cells11_heldout l_cells15_new m_cells15_n
    the variant `rgbdt`, and in `EXTRA` also `policy.obs_encoder._target_=policy.depth_restore.RestoreDepthObsEncoder
    +policy.obs_encoder.restore_ckpt=data/dr/V2b_place_700/restore.pt`.
 
+### The fit of the restoration (section 15 B, command 3): training demos only, before any policy is trained on it
+
+*The ground truth* (11/28 23:58 to 11/29 00:14 KST): the teacher run again on the seeds of the 700 demos gives the
+stored colour and depth frames in 700 of 700 demos, 80538 frames (`data/dr/V2b_place_700/truth.txt`).
+
+*The first fit* (11/29 00:14 to 02:17 KST; the loss of the listing: L1 over all pixels plus 10 times the L1 over the
+glass's pixels). Out of fold, mean absolute error on the glass's pixels: 470 mm raw (a hole where the sensor shows the
+glass, about 850 mm; what is behind the glass where it does not, about 90 to 180 mm), 11 mm restored over all frames
+(7 mm where the sensor shows the glass, 11 to 18 mm where it does not). But off the glass the restored depth is worse
+than the raw one: the raw depth step is exactly the true one in 0.996 of those pixels, the restored one in 0.85, with
+0.058 of them more than one step off and a mean error of 4.8 mm. The loss gave a pixel of the glass several thousand
+times the weight of another pixel (the glass is about 25 of 9216 pixels), so the network changes the scene around the
+glass to gain on the glass. A policy would be given a depth image that is disturbed where the raw one was right;
+that is a fault of this loss and not of restoring depth, so the loss is changed, as the listing allows.
+
+*The change, and how the weight is chosen (written 11/29 02:20 KST, while the two trials below are in training and before
+their reports exist).* The loss is the L1 to the true depth with a weight per pixel: a pixel of the glass counts
+1 + K times another pixel (`--glass_weight K`; K = 0 is the plain L1 over the image). Two trials on fold 0 (the
+network fitted on the other three folds, 15 epochs): K = 0 and K = 4. Chosen: the K whose share of exact pixels off
+the glass on fold 0 is at least 0.99; if both are, the one with the lower error on the glass's pixels over all
+frames; if neither is, the correction is applied only where a mask of the glass that the network also predicts is
+on, and that form is fitted and reported in the same way before it is used. Then the four folds and the fit on all
+demos are made with the chosen form. The report of the first fit is kept as `report_first_loss.txt`.
+
+*The two trials (11/29 02:19 to 03:07 KST): neither network learned to restore.* With a glass pixel counting 1 time
+and 5 times another pixel, the loss stays at the level of the raw depth from the first epoch to the last (0.00093 to
+0.00078; 0.00327 to 0.00316), and the restored depth of fold 0 is the raw depth, pixel for pixel: 468 mm on the
+glass, 0.996 exact off it, in both (`fits/V2b_place_700_dr/report_fold0_w0_e15.txt`, `..._w4_e15.txt`). An L1 over
+9216 pixels of which about 25 are to be changed holds the network at "no correction".
+
+*What the rule of 02:20 says, and why it is not followed to the letter.* Both trials have 0.99 of the pixels off the
+glass exact, and they tie on the glass, so the rule would take K = 0: a restoration that restores nothing, and a
+reference that is the plain rgbdt policy under another name. The rule assumed that a fit restores and asked only how
+much it disturbs; it had no clause for a fit that does not train. Its last clause is taken instead: the correction
+applied only where a mask of the glass that the network predicts is on. This is a choice after seeing the trials,
+on training demos, about a reference, and is said as that.
+
+*The gated form, and what it has to show (written 11/29 03:08 KST, before its trial is run).* The network gives a mask of the
+glass (cross-entropy to the glass's true pixels) and a correction of the depth (L1 to the true depth, on the glass's
+true pixels); the restored depth is the raw depth plus the correction where the network's own mask is on, so a pixel
+the network does not take for glass keeps its raw depth. One trial on fold 0, 15 epochs. It is used if, on fold 0,
+(a) at least 0.99 of the pixels off the glass are exact, (b) the error on the glass's pixels over all frames is below
+that of the raw depth in every cell, and (c) it is at most two depth steps (15.7 mm) in the cells in which the depth
+sensor shows the glass (0, 1, 3, 5; the first fit reached 7 mm there). Then the four folds and the fit on all demos
+are made with it. If it fails one of the three, no further form is tried before the user is told.
+
+*The gated trial (11/29 03:08 to 03:32 KST; `fits/V2b_place_700_dr/report_fold0_gated_e15_first.txt`): two of the
+three hold, the third does not.*
+
+| what it has to show | fold 0 | |
+|---|---|---|
+| (a) at least 0.99 of the pixels off the glass exact | 0.996, as the raw depth (0.994 to 0.998 per cell, each equal to the raw one) | holds |
+| (b) the error on the glass's pixels below that of the raw depth in every cell | 15 to 35 mm against 135 to 834 mm | holds |
+| (c) at most 15.7 mm in the cells in which the depth sensor shows the glass | 19.2, 22.8, 21.6, 19.8 mm (cells 0, 1, 3, 5) | **does not hold** |
+
+As written before the trial, no further form is tried and the user is told (11/29 03:35 KST); the four folds and the
+fit on all demos are not made. The loss was still falling in the last epochs (0.00552, 0.00528, 0.00514, 0.00508).
+
+*The same trial once more, unchanged, with three more columns in its report* (11/29 03:58 KST;
+`fits/V2b_place_700_dr/report_fold0_gated_e15.txt`; not another form: the same fit, described further; its numbers
+differ from the first by the run-to-run difference of a fit on a GPU, 18.6 to 21.2 mm in cells 0, 1, 3, 5).
+
+| cells | glass pixels on which the network's mask is on | error where the mask is on | pixels off the glass with the mask on, per frame |
+|---|---|---|---|
+| the depth sensor shows the glass (0, 1, 3, 5) | 0.97 | 6.6 to 7.7 mm | 0.6 to 0.8 |
+| colour shows it, depth does not (2, 6) | 0.91 | 8.7 to 9.9 mm | 1.7 to 2.0 |
+| faint in colour or depth (7, 8, 10) | 0.89 to 0.91 | 11.3 to 16.2 mm | 2.2 to 3.4 |
+| the thermal camera alone shows it (4, 9) | 0.75 to 0.76 | 14.5 to 16.0 mm | 3.8 to 4.1 |
+
+Where the mask is on, the restored depth is within one depth step of the true one in the cells of (c), as the first
+fit was (7 mm). What keeps the mean above 15.7 mm are the 3 of 100 glass pixels, less than one per frame, that the
+mask leaves as they are: in those cells such a pixel is a hole and counts with about 830 mm. Whether the form is used
+as it is, fitted for more epochs and checked against the same three, or replaced, is with the user.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),

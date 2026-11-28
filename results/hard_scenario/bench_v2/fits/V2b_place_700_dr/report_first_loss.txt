@@ -1,0 +1,17 @@
+depth restoration on results/data/sim_demos_V2b_place_700.zarr: 700 demos, 80538 frames, 4 folds, out of fold
+mean absolute depth error on the glass's pixels in mm (one step of the observation's depth is 7.8 mm), over the frames that show glass pixels
+
+| cell | first frames: raw / restored | all frames: raw / restored | restored, off the glass (all frames) |
+|---|---|---|---|
+| 0 | 870.6 / 9.3 | 831.9 / 7.1 | 4.61 |
+| 1 | 879.5 / 7.8 | 841.0 / 7.6 | 4.58 |
+| 2 | 89.3 / 17.7 | 139.9 / 11.0 | 4.96 |
+| 3 | 860.3 / 8.2 | 828.3 / 7.0 | 4.68 |
+| 4 | 89.7 / 35.4 | 140.7 / 17.8 | 4.98 |
+| 5 | 875.6 / 7.6 | 831.7 / 7.3 | 4.75 |
+| 6 | 89.2 / 16.0 | 140.5 / 10.9 | 4.80 |
+| 7 | 89.1 / 22.3 | 140.9 / 13.4 | 5.02 |
+| 8 | 183.4 / 20.0 | 162.4 / 15.1 | 4.80 |
+| 9 | 90.4 / 33.9 | 140.5 / 17.2 | 5.07 |
+| 10 | 176.3 / 17.1 | 163.2 / 13.3 | 4.64 |
+| all | 470.9 / 16.1 | 470.3 / 10.8 | 4.78 |

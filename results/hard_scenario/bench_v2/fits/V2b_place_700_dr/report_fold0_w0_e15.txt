@@ -1,0 +1,17 @@
+depth restoration on results/data/sim_demos_V2b_place_700.zarr: 700 demos, 80538 frames, fold 0 of 4 only, out of fold; a pixel of the glass counts 1 times another pixel in the loss, 15 epochs
+mean absolute depth error on the glass's pixels in mm (one step of the observation's depth is 7.8 mm), over the frames that show glass pixels; off the glass: the mean error in mm and the share of pixels whose depth step is exactly the true one, raw / restored
+
+| cell | glass, first frames: raw / restored | glass, all frames: raw / restored | off the glass, restored: mm | off the glass, exact: raw / restored |
+|---|---|---|---|---|
+| 0 | 877.1 / 877.1 | 833.4 / 833.4 | 0.64 | 0.994 / 0.994 |
+| 1 | 856.2 / 856.2 | 809.5 / 809.5 | 0.59 | 0.995 / 0.995 |
+| 2 | 88.0 / 88.0 | 135.3 / 135.3 | 0.07 | 0.998 / 0.998 |
+| 3 | 861.4 / 861.4 | 828.1 / 828.1 | 0.60 | 0.995 / 0.995 |
+| 4 | 93.1 / 93.1 | 145.2 / 145.2 | 0.08 | 0.998 / 0.998 |
+| 5 | 876.9 / 876.9 | 834.3 / 834.3 | 0.61 | 0.995 / 0.995 |
+| 6 | 91.0 / 91.0 | 138.6 / 138.6 | 0.07 | 0.998 / 0.998 |
+| 7 | 87.6 / 87.6 | 136.2 / 136.2 | 0.07 | 0.998 / 0.998 |
+| 8 | 176.9 / 176.9 | 156.8 / 156.8 | 0.15 | 0.997 / 0.997 |
+| 9 | 89.5 / 89.5 | 137.1 / 137.1 | 0.07 | 0.998 / 0.998 |
+| 10 | 188.5 / 188.5 | 166.6 / 166.6 | 0.14 | 0.997 / 0.997 |
+| all | 474.6 / 474.6 | 468.2 / 468.2 | 0.34 | 0.996 / 0.996 |
