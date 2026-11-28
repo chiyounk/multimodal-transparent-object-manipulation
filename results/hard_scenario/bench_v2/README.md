@@ -1431,6 +1431,34 @@ network as its control as on T1 and T2; another form; or the one network as the 
 the form with an order learned in a second step would address cues on the wrong glass, which both designs have at the
 same rate, so it is not what separates them; form A is the method unchanged, with no part made for T3.
 
+### Decision of the user (11/28 23:10 KST): form A as it is
+
+The method's cue on T3 is form A: the four cues, each fitted as the cue of T1 is, with nothing made for T3. The one
+network is its control as on T1 and T2. The fits of step 1 are the fits of the benchmark (`data/hcue/V2b_two_700_g1`,
+`_r1`, `_g2`, `_r2` for the method; `_g1_early` and `_g2_early` with the same `_r1` and `_r2` for the one network);
+they are not made again. No other form is fitted.
+
+**The runs of T3 with a cue, listed 11/28 23:12 KST** (the six runs that part A 2 of section 13 left open; names as the
+read-out `policy/readout_v2_full.py` expects them):
+
+| run | cue folders (`task.hcue_dir`, `hcue_dir2`, `hcue_dir3`, `hcue_dir4`) |
+|---|---|
+| `V2b_two_rgbdt_700demos_hcg2_cue_s<42 | 43 | 44>` | `data/hcue/V2b_two_700_g1`, `_r1`, `_g2`, `_r2` |
+| `V2b_two_rgbdt_700demos_hcg2_cue_early_s<42 | 43 | 44>` | `data/hcue/V2b_two_700_g1_early`, `_r1`, `_g2_early`, `_r2` |
+
+`GROUP=v2 TOPK=0 NTEST=60 NEVAL=360 TEST_SETS="j_pairs12 k_pairs12_heldout" TAG=<hcg2_cue | hcg2_cue_early>_s<seed>
+TRAIN="policy/train_cuegate.sh cue" EXTRA="training.seed=<seed> task.env_runner.test_set=j_pairs12
+task.env_runner.max_steps=480 task=glass_pick_hcue4 task.hcue_dir=... task.hcue_dir2=... task.hcue_dir3=...
+task.hcue_dir4=..." bash scripts/run_experiment.sh V2b_two rgbdt 700`, with the epochs and the learning rate that the
+tuning chooses for `cue` and for the one network (section 13, part A 1). The task file with four cues is
+`policy/config/task/glass_pick_hcue4.yaml` (new; `CUES` is not set, the task is given in `EXTRA`). They run in the
+order of section 13: after the plain baselines of T3, seed 42 first.
+
+**Known before these runs, from step 1:** on the training demos both grasp cues are right in 0.53 of the demos for
+form A and 0.57 for the one network, and where different sensors show the two glasses in 0.41 against 0.49. The
+read-out of section 13 is unchanged: item 3 (against the best baseline of every pair-cell) is the claim, item 4 says
+whether `cue` is above the one network; a task on which either does not hold is reported as such.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),

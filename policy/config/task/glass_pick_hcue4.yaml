@@ -1,0 +1,23 @@
+# glass_pick_hcue for the task with two glasses (T3 of results/hard_scenario/bench_v2/README.md, section 14): four
+# hindsight cues, one after the other in the `hcue` observation, in the order of the demos' events: the first grasp
+# (hcue_dir), the first release (hcue_dir2), the second grasp (hcue_dir3), the second release (hcue_dir4). Each is the
+# output folder of `python policy/hindsight_cue_nth.py --nth <0 | 1> <the same demo set> [--event release] --out <dir>`.
+# For the one network give the folders of its two grasp cues (..._g1_early, ..._g2_early) as hcue_dir and hcue_dir3.
+defaults:
+  - glass_pick_hcue
+  - _self_
+
+name: glass_pick_hcue4
+hcue_dir: data/hcue/V2b_two_700_g1
+hcue_dir2: data/hcue/V2b_two_700_r1
+hcue_dir3: data/hcue/V2b_two_700_g2
+hcue_dir4: data/hcue/V2b_two_700_r2
+
+shape_meta:
+  obs:
+    hcue:
+      shape: [36]          # 4 x hindsight_cue.CUE_DIM
+      type: low_dim
+      file: ["${task.hcue_dir}/train_cue.npy", "${task.hcue_dir2}/train_cue.npy",
+             "${task.hcue_dir3}/train_cue.npy", "${task.hcue_dir4}/train_cue.npy"]
+      ckpt: ["${task.hcue_dir}/cue.pt", "${task.hcue_dir2}/cue.pt", "${task.hcue_dir3}/cue.pt", "${task.hcue_dir4}/cue.pt"]
