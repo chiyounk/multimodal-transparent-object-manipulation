@@ -11,9 +11,10 @@ plain policy.
       the glass as a surface (in the encoding of the observation: 8 bits over 2 m, 96 x 96) and the pixels of the
       glass; the frames are compared with the stored demos (colour and depth, every frame).
   python policy/depth_restore.py fit DEMOS.zarr --out data/dr/V2b_place_700 [--epochs 15] [--folds 4]
-      fits the network: --folds fits out of fold give the restored depth of every training frame (train_depth.npy), a
-      fit on all demos is the one used at evaluation (restore.pt); report.txt has the depth error on the glass's pixels
-      per cell, raw and restored, out of fold.
+      fits the network (L1 to the true depth; --glass_weight K makes a pixel of the glass count 1 + K times another
+      pixel): --folds fits out of fold give the restored depth of every training frame (train_depth.npy), a fit on all
+      demos is the one used at evaluation (restore.pt); report.txt has the depth error on the glass's pixels per cell
+      and off the glass, raw and restored, out of fold. --only_fold F fits one fold and writes its report only.
   python policy/depth_restore.py zarr DEMOS.zarr --out data/dr/V2b_place_700 --dst DEMOS_dr.zarr
       a demo set that is DEMOS with its depth replaced by the restored depth out of fold (the other arrays are links).
 
@@ -194,8 +195,8 @@ def _fit(x, idx, a, device, seed):
             glass = x["glass"][b].to(device).float()
             dx, dy = (int(v) for v in torch.randint(-6, 7, (2,)))            # the same shift for all four images
             rgb, depth, true, glass = (torch.roll(v, (dy, dx), (2, 3)) for v in (rgb, depth, true, glass))
-            err = (net(rgb, depth) - true).abs()
-            loss = err.mean() + a.glass_weight * (err * glass).sum() / glass.sum().clamp(min=1)
+            w = 1 + a.glass_weight * glass            # a pixel of the glass counts 1 + glass_weight times another pixel
+            loss = ((net(rgb, depth) - true).abs() * w).sum() / w.sum()
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -222,39 +223,51 @@ def cmd_fit(a):
     n_ep = len(ends)
     fold = np.random.default_rng(0).permutation(n_ep) % a.folds
     restored = torch.zeros_like(x["depth"])
-    for f in range(a.folds):
+    done = np.zeros(len(ep), bool)
+    for f in (range(a.folds) if a.only_fold is None else [a.only_fold]):
         print(f"fold {f}", flush=True)
         net = _fit(x, np.flatnonzero(fold[ep] != f), a, device, seed=f)
         held = np.flatnonzero(fold[ep] == f)
         restored[held] = _apply(net, x, held, device)
-    np.save(out / "train_depth.npy", restored.permute(0, 2, 3, 1).numpy())
-    print("all demos", flush=True)
-    net = _fit(x, np.arange(len(ep)), a, device, seed=a.folds)
-    torch.save(dict(net=net.state_dict(), args=dict(epochs=a.epochs, batch=a.batch, lr=a.lr, glass_weight=a.glass_weight,
-                                                    folds=a.folds, demos=str(a.demos))), out / "restore.pt")
+        done[held] = True
+    if a.only_fold is None:
+        np.save(out / "train_depth.npy", restored.permute(0, 2, 3, 1).numpy())
+        print("all demos", flush=True)
+        net = _fit(x, np.arange(len(ep)), a, device, seed=a.folds)
+        torch.save(dict(net=net.state_dict(), args=dict(epochs=a.epochs, batch=a.batch, lr=a.lr, glass_weight=a.glass_weight,
+                                                        folds=a.folds, demos=str(a.demos))), out / "restore.pt")
 
     # report: the depth error on the glass's pixels, raw and restored out of fold, in mm
     g = x["glass"].float()
     n_g = g.sum((1, 2, 3)).clamp(min=1)
-    e_raw = ((x["depth"].float() - x["true"].float()).abs() * g).sum((1, 2, 3)) / n_g * MM_PER_LEVEL
-    e_res = ((restored.float() - x["true"].float()).abs() * g).sum((1, 2, 3)) / n_g * MM_PER_LEVEL
+    d_raw, d_res = (x["depth"].float() - x["true"].float()).abs(), (restored.float() - x["true"].float()).abs()
+    e_raw = (d_raw * g).sum((1, 2, 3)) / n_g * MM_PER_LEVEL
+    e_res = (d_res * g).sum((1, 2, 3)) / n_g * MM_PER_LEVEL
     off = (1 - g)
-    e_off = ((restored.float() - x["true"].float()).abs() * off).sum((1, 2, 3)) / off.sum((1, 2, 3)) * MM_PER_LEVEL
-    has = (g.sum((1, 2, 3)) > 0).numpy()
+    n_off = off.sum((1, 2, 3))
+    e_off = (d_res * off).sum((1, 2, 3)) / n_off * MM_PER_LEVEL
+    x_raw = ((d_raw == 0).float() * off).sum((1, 2, 3)) / n_off        # share of the pixels off the glass that are exact
+    x_res = ((d_res == 0).float() * off).sum((1, 2, 3)) / n_off
+    has = (g.sum((1, 2, 3)) > 0).numpy() & done
     first = np.zeros(len(ep), bool)
     first[np.r_[0, ends[:-1]]] = True
     fc = cells[ep]
-    lines = [f"depth restoration on {a.demos}: {n_ep} demos, {len(ep)} frames, {a.folds} folds, out of fold",
+    which = f"{a.folds} folds" if a.only_fold is None else f"fold {a.only_fold} of {a.folds} only"
+    lines = [f"depth restoration on {a.demos}: {n_ep} demos, {len(ep)} frames, {which}, out of fold; a pixel of the glass "
+             f"counts {1 + a.glass_weight:g} times another pixel in the loss, {a.epochs} epochs",
              "mean absolute depth error on the glass's pixels in mm (one step of the observation's depth is "
-             f"{MM_PER_LEVEL:.1f} mm), over the frames that show glass pixels", "",
-             "| cell | first frames: raw / restored | all frames: raw / restored | restored, off the glass (all frames) |",
-             "|---|---|---|---|"]
+             f"{MM_PER_LEVEL:.1f} mm), over the frames that show glass pixels; off the glass: the mean error in mm and "
+             "the share of pixels whose depth step is exactly the true one, raw / restored", "",
+             "| cell | glass, first frames: raw / restored | glass, all frames: raw / restored | off the glass, restored: mm | "
+             "off the glass, exact: raw / restored |", "|---|---|---|---|---|"]
     for c in [*sorted(set(cells.tolist())), None]:
         m = has & (np.ones(len(ep), bool) if c is None else fc == c)
         mf = m & first
         lines.append(f"| {'all' if c is None else c} | {e_raw[mf].mean():.1f} / {e_res[mf].mean():.1f} | "
-                     f"{e_raw[m].mean():.1f} / {e_res[m].mean():.1f} | {e_off[m].mean():.2f} |")
-    (out / "report.txt").write_text("\n".join(lines) + "\n")
+                     f"{e_raw[m].mean():.1f} / {e_res[m].mean():.1f} | {e_off[m].mean():.2f} | "
+                     f"{x_raw[m].mean():.3f} / {x_res[m].mean():.3f} |")
+    name = "report.txt" if a.only_fold is None else f"report_fold{a.only_fold}_w{a.glass_weight:g}_e{a.epochs}.txt"
+    (out / name).write_text("\n".join(lines) + "\n")
     print("\n".join(lines), flush=True)
 
 
@@ -290,7 +303,8 @@ if __name__ == "__main__":
     ap.add_argument("--folds", type=int, default=4)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--glass_weight", type=float, default=10.0)
+    ap.add_argument("--glass_weight", type=float, default=0.0, help="a pixel of the glass counts 1 + this in the loss")
+    ap.add_argument("--only_fold", type=int, default=None, help="fit this fold only and report it (nothing else is written)")
     ap.add_argument("--dst", default=None)
     ap.add_argument("-d", "--device", default="cuda:0")
     args = ap.parse_args()

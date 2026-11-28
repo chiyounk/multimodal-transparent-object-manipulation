@@ -1602,6 +1602,30 @@ five test sets `TEST_SETS="j_cells11 k_cells11_heldout l_cells15_new m_cells15_n
    the variant `rgbdt`, and in `EXTRA` also `policy.obs_encoder._target_=policy.depth_restore.RestoreDepthObsEncoder
    +policy.obs_encoder.restore_ckpt=data/dr/V2b_place_700/restore.pt`.
 
+### The fit of the restoration (section 15 B, command 3): training demos only, before any policy is trained on it
+
+*The ground truth* (11/28 23:58 to 11/29 00:14 KST): the teacher run again on the seeds of the 700 demos gives the
+stored colour and depth frames in 700 of 700 demos, 80538 frames (`data/dr/V2b_place_700/truth.txt`).
+
+*The first fit* (11/29 00:14 to 02:17 KST; the loss of the listing: L1 over all pixels plus 10 times the L1 over the
+glass's pixels). Out of fold, mean absolute error on the glass's pixels: 470 mm raw (a hole where the sensor shows the
+glass, about 850 mm; what is behind the glass where it does not, about 90 to 180 mm), 11 mm restored over all frames
+(7 mm where the sensor shows the glass, 11 to 18 mm where it does not). But off the glass the restored depth is worse
+than the raw one: the raw depth step is exactly the true one in 0.996 of those pixels, the restored one in 0.85, with
+0.058 of them more than one step off and a mean error of 4.8 mm. The loss gave a pixel of the glass several thousand
+times the weight of another pixel (the glass is about 25 of 9216 pixels), so the network changes the scene around the
+glass to gain on the glass. A policy would be given a depth image that is disturbed where the raw one was right;
+that is a fault of this loss and not of restoring depth, so the loss is changed, as the listing allows.
+
+*The change, and how the weight is chosen (written 11/29 02:20 KST, while the two trials below are in training and before
+their reports exist).* The loss is the L1 to the true depth with a weight per pixel: a pixel of the glass counts
+1 + K times another pixel (`--glass_weight K`; K = 0 is the plain L1 over the image). Two trials on fold 0 (the
+network fitted on the other three folds, 15 epochs): K = 0 and K = 4. Chosen: the K whose share of exact pixels off
+the glass on fold 0 is at least 0.99; if both are, the one with the lower error on the glass's pixels over all
+frames; if neither is, the correction is applied only where a mask of the glass that the network also predicts is
+on, and that form is fitted and reported in the same way before it is used. Then the four folds and the fit on all
+demos are made with the chosen form. The report of the first fit is kept as `report_first_loss.txt`.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
