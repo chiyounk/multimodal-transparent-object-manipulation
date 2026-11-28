@@ -216,12 +216,15 @@ def _fit(x, idx, a, device, seed):
 
 @torch.no_grad()
 def _apply(net, x, idx, device, batch=1024):
+    """The restored depth (8 bits) of the frames idx, and the network's mask of the glass."""
     out = torch.zeros((len(idx), 1, 96, 96), dtype=torch.uint8)
+    mask = torch.zeros((len(idx), 1, 96, 96), dtype=torch.bool)
     for i in range(0, len(idx), batch):
         b = torch.as_tensor(idx[i:i + batch])
-        r = restore(net, x["rgb"][b].to(device).float() / 255, x["depth"][b].to(device).float() / 255)
-        out[i:i + batch] = torch.round(r * 255).to(torch.uint8).cpu()
-    return out
+        pred, logit = net(x["rgb"][b].to(device).float() / 255, x["depth"][b].to(device).float() / 255)
+        out[i:i + batch] = torch.round(pred.clamp(0, 1) * 255).to(torch.uint8).cpu()
+        mask[i:i + batch] = (logit > 0).cpu()
+    return out, mask
 
 
 def cmd_fit(a):
@@ -231,12 +234,13 @@ def cmd_fit(a):
     n_ep = len(ends)
     fold = np.random.default_rng(0).permutation(n_ep) % a.folds
     restored = torch.zeros_like(x["depth"])
+    mask = torch.zeros_like(x["glass"])
     done = np.zeros(len(ep), bool)
     for f in (range(a.folds) if a.only_fold is None else [a.only_fold]):
         print(f"fold {f}", flush=True)
         net = _fit(x, np.flatnonzero(fold[ep] != f), a, device, seed=f)
         held = np.flatnonzero(fold[ep] == f)
-        restored[held] = _apply(net, x, held, device)
+        restored[held], mask[held] = _apply(net, x, held, device)
         done[held] = True
     if a.only_fold is None:
         np.save(out / "train_depth.npy", restored.permute(0, 2, 3, 1).numpy())
@@ -256,6 +260,11 @@ def cmd_fit(a):
     e_off = (d_res * off).sum((1, 2, 3)) / n_off * MM_PER_LEVEL
     x_raw = ((d_raw == 0).float() * off).sum((1, 2, 3)) / n_off        # share of the pixels off the glass that are exact
     x_res = ((d_res == 0).float() * off).sum((1, 2, 3)) / n_off
+    on = mask.float()
+    cover = (on * g).sum((1, 2, 3)) / n_g                              # share of the glass's pixels with the mask on
+    e_on = (d_res * g * on).sum((1, 2, 3)) / (g * on).sum((1, 2, 3)).clamp(min=1) * MM_PER_LEVEL
+    has_on = ((g * on).sum((1, 2, 3)) > 0).numpy()
+    extra = (on * off).sum((1, 2, 3))                                  # pixels off the glass with the mask on, per frame
     has = (g.sum((1, 2, 3)) > 0).numpy() & done
     first = np.zeros(len(ep), bool)
     first[np.r_[0, ends[:-1]]] = True
@@ -267,13 +276,15 @@ def cmd_fit(a):
              f"{MM_PER_LEVEL:.1f} mm), over the frames that show glass pixels; off the glass: the mean error in mm and "
              "the share of pixels whose depth step is exactly the true one, raw / restored", "",
              "| cell | glass, first frames: raw / restored | glass, all frames: raw / restored | off the glass, restored: mm | "
-             "off the glass, exact: raw / restored |", "|---|---|---|---|---|"]
+             "off the glass, exact: raw / restored | glass pixels with the mask on | error where the mask is on, mm | "
+             "pixels off the glass with the mask on, per frame |", "|---|---|---|---|---|---|---|---|"]
     for c in [*sorted(set(cells.tolist())), None]:
         m = has & (np.ones(len(ep), bool) if c is None else fc == c)
         mf = m & first
         lines.append(f"| {'all' if c is None else c} | {e_raw[mf].mean():.1f} / {e_res[mf].mean():.1f} | "
                      f"{e_raw[m].mean():.1f} / {e_res[m].mean():.1f} | {e_off[m].mean():.2f} | "
-                     f"{x_raw[m].mean():.3f} / {x_res[m].mean():.3f} |")
+                     f"{x_raw[m].mean():.3f} / {x_res[m].mean():.3f} | {cover[m].mean():.3f} | "
+                     f"{e_on[m & has_on].mean():.1f} | {extra[m].mean():.2f} |")
     name = "report.txt" if a.only_fold is None else f"report_fold{a.only_fold}_gated_e{a.epochs}.txt"
     (out / name).write_text("\n".join(lines) + "\n")
     print("\n".join(lines), flush=True)

@@ -1,0 +1,17 @@
+depth restoration on results/data/sim_demos_V2b_place_700.zarr: 700 demos, 80538 frames, fold 0 of 4 only, out of fold; the correction is applied where the network's mask of the glass is on, 15 epochs
+mean absolute depth error on the glass's pixels in mm (one step of the observation's depth is 7.8 mm), over the frames that show glass pixels; off the glass: the mean error in mm and the share of pixels whose depth step is exactly the true one, raw / restored
+
+| cell | glass, first frames: raw / restored | glass, all frames: raw / restored | off the glass, restored: mm | off the glass, exact: raw / restored | glass pixels with the mask on | error where the mask is on, mm | pixels off the glass with the mask on, per frame |
+|---|---|---|---|---|---|---|---|
+| 0 | 877.1 / 16.6 | 833.4 / 18.8 | 0.60 | 0.994 / 0.994 | 0.972 | 6.6 | 0.63 |
+| 1 | 856.2 / 21.9 | 809.5 / 20.4 | 0.55 | 0.995 / 0.995 | 0.970 | 7.7 | 0.79 |
+| 2 | 88.0 / 27.6 | 135.3 / 17.2 | 0.07 | 0.998 / 0.998 | 0.914 | 8.7 | 1.69 |
+| 3 | 861.4 / 28.3 | 828.1 / 21.2 | 0.57 | 0.995 / 0.995 | 0.967 | 6.6 | 0.61 |
+| 4 | 93.1 / 82.8 | 145.2 / 34.1 | 0.09 | 0.998 / 0.998 | 0.762 | 14.5 | 3.80 |
+| 5 | 876.9 / 16.6 | 834.3 / 18.6 | 0.57 | 0.995 / 0.995 | 0.975 | 7.3 | 0.79 |
+| 6 | 91.0 / 32.8 | 138.6 / 18.5 | 0.07 | 0.998 / 0.998 | 0.908 | 9.9 | 1.99 |
+| 7 | 87.6 / 42.4 | 136.2 / 21.2 | 0.07 | 0.998 / 0.998 | 0.897 | 12.5 | 3.37 |
+| 8 | 176.9 / 29.1 | 156.8 / 23.3 | 0.14 | 0.997 / 0.997 | 0.887 | 16.2 | 2.97 |
+| 9 | 89.5 / 79.2 | 137.1 / 34.7 | 0.09 | 0.998 / 0.998 | 0.753 | 16.0 | 4.07 |
+| 10 | 188.5 / 22.5 | 166.6 / 17.4 | 0.13 | 0.997 / 0.997 | 0.914 | 11.3 | 2.18 |
+| all | 474.6 / 33.7 | 468.2 / 22.0 | 0.32 | 0.996 / 0.996 | 0.912 | 10.2 | 1.89 |

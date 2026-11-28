@@ -1648,6 +1648,34 @@ that of the raw depth in every cell, and (c) it is at most two depth steps (15.7
 sensor shows the glass (0, 1, 3, 5; the first fit reached 7 mm there). Then the four folds and the fit on all demos
 are made with it. If it fails one of the three, no further form is tried before the user is told.
 
+*The gated trial (11/29 03:08 to 03:32 KST; `fits/V2b_place_700_dr/report_fold0_gated_e15_first.txt`): two of the
+three hold, the third does not.*
+
+| what it has to show | fold 0 | |
+|---|---|---|
+| (a) at least 0.99 of the pixels off the glass exact | 0.996, as the raw depth (0.994 to 0.998 per cell, each equal to the raw one) | holds |
+| (b) the error on the glass's pixels below that of the raw depth in every cell | 15 to 35 mm against 135 to 834 mm | holds |
+| (c) at most 15.7 mm in the cells in which the depth sensor shows the glass | 19.2, 22.8, 21.6, 19.8 mm (cells 0, 1, 3, 5) | **does not hold** |
+
+As written before the trial, no further form is tried and the user is told (11/29 03:35 KST); the four folds and the
+fit on all demos are not made. The loss was still falling in the last epochs (0.00552, 0.00528, 0.00514, 0.00508).
+
+*The same trial once more, unchanged, with three more columns in its report* (11/29 03:58 KST;
+`fits/V2b_place_700_dr/report_fold0_gated_e15.txt`; not another form: the same fit, described further; its numbers
+differ from the first by the run-to-run difference of a fit on a GPU, 18.6 to 21.2 mm in cells 0, 1, 3, 5).
+
+| cells | glass pixels on which the network's mask is on | error where the mask is on | pixels off the glass with the mask on, per frame |
+|---|---|---|---|
+| the depth sensor shows the glass (0, 1, 3, 5) | 0.97 | 6.6 to 7.7 mm | 0.6 to 0.8 |
+| colour shows it, depth does not (2, 6) | 0.91 | 8.7 to 9.9 mm | 1.7 to 2.0 |
+| faint in colour or depth (7, 8, 10) | 0.89 to 0.91 | 11.3 to 16.2 mm | 2.2 to 3.4 |
+| the thermal camera alone shows it (4, 9) | 0.75 to 0.76 | 14.5 to 16.0 mm | 3.8 to 4.1 |
+
+Where the mask is on, the restored depth is within one depth step of the true one in the cells of (c), as the first
+fit was (7 mm). What keeps the mean above 15.7 mm are the 3 of 100 glass pixels, less than one per frame, that the
+mask leaves as they are: in those cells such a pixel is a hole and counts with about 830 mm. Whether the form is used
+as it is, fitted for more epochs and checked against the same three, or replaced, is with the user.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
