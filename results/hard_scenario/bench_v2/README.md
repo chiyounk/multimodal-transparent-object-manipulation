@@ -1228,6 +1228,9 @@ run list (first version: `../cue_gate/README.md`, round 6a).
    training (seeds of `j_cells11`) is not read for the choice. No run of these twelve enters a table: the runs of seed
    42 are trained again with the chosen setting like those of the other seeds. If a setting with 201 epochs is chosen
    for a policy, every run of that policy takes twice as long; the cost below is given for the benchmark's setting.
+   *Decision of the user (11/30 03:21 KST, with seven of the twelve runs finished and five of the 101-epoch runs still
+   open): if the rule chooses a setting with 201 epochs, the runs go on with it as chosen; no further confirmation
+   before they are put in the queue.* The rule itself is unchanged.
 2. *The six policies on the three tasks, three seeds (54 runs; T3's two runs with a cue wait for that cue).*
 
    | policy | tag | T1 `V2b_place` 700 | T2 `V2b_align` 630 | T3 `V2b_two` 700 |
