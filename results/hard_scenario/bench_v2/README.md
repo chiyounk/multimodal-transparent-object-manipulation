@@ -1698,6 +1698,33 @@ and the fit on all demos are not made, and the user is told (11/29 06:52 KST). W
 100 glass pixels that the mask does not take, each counted with the hole's 830 mm; where the mask is on the restored
 depth is 5 to 6 mm from the true one.
 
+*Decision of the user (11/29, read 11/29 16:12 KST): the gated form with 30 epochs is used as it is.* Condition (c) is not met
+(14.9, 16.3, 16.8, 16.7 mm in cells 0, 1, 3, 5 where 15.7 mm was asked) and stays recorded as not met; the form is
+not changed further. The four folds and the fit on all demos are made with 30 epochs (`python policy/depth_restore.py
+fit results/data/sim_demos_V2b_place_700.zarr --out data/dr/V2b_place_700 --epochs 30`), then the demo set with
+restored depth. Command 3 of the listing reads: the gated form (a mask of the glass by cross-entropy, a correction of
+the depth by L1 on the glass's true pixels, applied where the network's mask is on), 30 epochs, batch 256, AdamW with
+a one-cycle schedule to 1e-3, a random shift of up to 6 pixels. The files of the first fit are moved to
+`data/dr/V2b_place_700/first_loss/`.
+
+*The fit that is used (11/29 16:12 to 20:20 KST; `fits/V2b_place_700_dr/report.txt`): four folds out of fold and the
+fit on all 700 demos, gated form, 30 epochs; all exit 0.* Out of fold over the 80538 frames:
+
+| cells | error on the glass, raw | restored | glass pixels with the mask on | error where the mask is on | pixels off the glass that are exact, raw / restored |
+|---|---|---|---|---|---|
+| the depth sensor shows the glass (0, 1, 3, 5) | 828 to 841 mm | 16.5 to 17.2 mm | 0.97 | 5.3 to 5.8 mm | 0.994 / 0.994 |
+| colour shows it, depth does not (2, 6) | 140 mm | 12.6, 14.6 mm | 0.93 to 0.94 | 7.9 to 8.4 mm | 0.998 / 0.998 |
+| faint in colour or depth (7, 8, 10) | 141 to 163 mm | 14.8 to 19.6 mm | 0.90 to 0.94 | 10.0 to 12.7 mm | 0.997 to 0.998, equal |
+| the thermal camera alone shows it (4, 9) | 141 mm | 33.8, 33.6 mm | 0.76 | 17.8 to 18.2 mm | 0.998 / 0.998 |
+| all | 470 mm | 18.8 mm | 0.92 | 8.9 mm | 0.996 / 0.996 |
+
+Condition (c) is not met here either (16.5 to 17.2 mm in cells 0, 1, 3, 5), as on fold 0. Where neither colour nor depth
+shows the glass (cells 4 and 9) the restoration has the least to go on, as expected of a network that sees colour and
+depth only. The demo set with restored depth is `results/data/sim_demos_V2b_place_700_dr.zarr` (the depth out of
+fold; the other arrays are links to the demo set; checked: its depth is `train_depth.npy`, its colour and actions are
+those of the demos); the fit on all demos is `data/dr/V2b_place_700/restore.pt`. The three runs of the reference
+(command 4) are put in the queue with the other runs of this section, after the tuning.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
