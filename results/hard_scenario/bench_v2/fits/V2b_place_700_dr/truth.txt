@@ -1,0 +1,1 @@
+results/data/sim_demos_V2b_place_700.zarr: 700 demos, 80538 frames; the teacher run again gives the stored colour and depth frames in 700 demos

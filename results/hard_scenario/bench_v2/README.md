@@ -1228,6 +1228,9 @@ run list (first version: `../cue_gate/README.md`, round 6a).
    training (seeds of `j_cells11`) is not read for the choice. No run of these twelve enters a table: the runs of seed
    42 are trained again with the chosen setting like those of the other seeds. If a setting with 201 epochs is chosen
    for a policy, every run of that policy takes twice as long; the cost below is given for the benchmark's setting.
+   *Decision of the user (11/30 03:21 KST, with seven of the twelve runs finished and five of the 101-epoch runs still
+   open): if the rule chooses a setting with 201 epochs, the runs go on with it as chosen; no further confirmation
+   before they are put in the queue.* The rule itself is unchanged.
 2. *The six policies on the three tasks, three seeds (54 runs; T3's two runs with a cue wait for that cue).*
 
    | policy | tag | T1 `V2b_place` 700 | T2 `V2b_align` 630 | T3 `V2b_two` 700 |
@@ -1431,13 +1434,309 @@ network as its control as on T1 and T2; another form; or the one network as the 
 the form with an order learned in a second step would address cues on the wrong glass, which both designs have at the
 same rate, so it is not what separates them; form A is the method unchanged, with no part made for T3.
 
+### Decision of the user (11/28 23:10 KST): form A as it is
+
+The method's cue on T3 is form A: the four cues, each fitted as the cue of T1 is, with nothing made for T3. The one
+network is its control as on T1 and T2. The fits of step 1 are the fits of the benchmark (`data/hcue/V2b_two_700_g1`,
+`_r1`, `_g2`, `_r2` for the method; `_g1_early` and `_g2_early` with the same `_r1` and `_r2` for the one network);
+they are not made again. No other form is fitted.
+
+**The runs of T3 with a cue, listed 11/28 23:12 KST** (the six runs that part A 2 of section 13 left open; names as the
+read-out `policy/readout_v2_full.py` expects them):
+
+| run | cue folders (`task.hcue_dir`, `hcue_dir2`, `hcue_dir3`, `hcue_dir4`) |
+|---|---|
+| `V2b_two_rgbdt_700demos_hcg2_cue_s<42 | 43 | 44>` | `data/hcue/V2b_two_700_g1`, `_r1`, `_g2`, `_r2` |
+| `V2b_two_rgbdt_700demos_hcg2_cue_early_s<42 | 43 | 44>` | `data/hcue/V2b_two_700_g1_early`, `_r1`, `_g2_early`, `_r2` |
+
+`GROUP=v2 TOPK=0 NTEST=60 NEVAL=360 TEST_SETS="j_pairs12 k_pairs12_heldout" TAG=<hcg2_cue | hcg2_cue_early>_s<seed>
+TRAIN="policy/train_cuegate.sh cue" EXTRA="training.seed=<seed> task.env_runner.test_set=j_pairs12
+task.env_runner.max_steps=480 task=glass_pick_hcue4 task.hcue_dir=... task.hcue_dir2=... task.hcue_dir3=...
+task.hcue_dir4=..." bash scripts/run_experiment.sh V2b_two rgbdt 700`, with the epochs and the learning rate that the
+tuning chooses for `cue` and for the one network (section 13, part A 1). The task file with four cues is
+`policy/config/task/glass_pick_hcue4.yaml` (new; `CUES` is not set, the task is given in `EXTRA`). They run in the
+order of section 13: after the plain baselines of T3, seed 42 first.
+
+**Known before these runs, from step 1:** on the training demos both grasp cues are right in 0.53 of the demos for
+form A and 0.57 for the one network, and where different sensors show the two glasses in 0.41 against 0.49. The
+read-out of section 13 is unchanged: item 3 (against the best baseline of every pair-cell) is the claim, item 4 says
+whether `cue` is above the one network; a task on which either does not hold is reported as such.
+
+**The cues at reset on the test scenes** (11/28 23:19 KST; `python policy/check_cue_env_two.py --test_set <set>`, new: the path
+a policy is evaluated through, no policy; the positions and the plan are read from the simulator for this report
+only): [`fits/V2b_two_700/env_j_pairs12.txt`](fits/V2b_two_700/env_j_pairs12.txt),
+[`env_k_pairs12_heldout.txt`](fits/V2b_two_700/env_k_pairs12_heldout.txt), 360 scenes each. Both grasp cues within
+1.5 cm of their own glass: form A 0.58 and 0.56, the one network 0.65 and 0.62; where different sensors show the two
+glasses 0.48 and 0.46 against 0.57 and 0.53. With 5 cm: both at their own glass 0.80 and 0.77 against 0.84 and 0.81,
+both at the same glass 0.06 and 0.06 against 0.07 and 0.06. The release cues: both at their own coaster 0.67 and 0.68,
+both at the same coaster 0.17 and 0.17. The env gives the cues of the fits: the numbers are those of the training demos
+out of fold (0.53 and 0.57; 0.41 and 0.49), a few points higher.
+
+**Start tests of the runs of T3 with a cue** (11/28 23:12 to 23:45 KST; no number of them is a result). On a copy of
+24 of the 700 demos of `V2b_two` (two per pair-cell, with the matching rows of the six cue files), `cue` with the four
+cues of form A and with those of the one network each trained two epochs of three steps with a rollout of two episodes
+(`training.debug=true`, `task=glass_pick_hcue4`), and their checkpoints were evaluated on two episodes of `j_pairs12`
+and of `k_pairs12_heldout`. Both trained, saved and evaluated with the code as it is; the env computes the four cues
+at reset.
+
+**Checkpoints of finished runs** (decision of the user 11/28 23:25 KST: what is not needed may go). A checkpoint of
+5.9 GB holds the raw weights (1.5 GB), the EMA weights (1.5 GB) and the optimizer state (3.0 GB); every script that
+loads a checkpoint evaluates the EMA weights when they are present. `python policy/slim_checkpoint.py <checkpoints>`
+(new) replaces a checkpoint by a file with the config, the pickles and the EMA weights only, after reading the new
+file back and comparing every EMA tensor with the source. Done 11/28 23:29 to 23:35 KST for the 98 checkpoints of
+finished runs of the first version (all 98 compared equal; the disk went from 356 to 714 GB free); checkpoints of runs
+in progress were not touched. From here on a run's checkpoint is replaced in the same way once its evaluations are
+written. A finished run is evaluated from such a file as before; training cannot be resumed from it, which no part of
+this project does. Checked before on one checkpoint: the same 22 episodes with the full file, with the copy and with
+the full file again gave the same outcome in 22 of 22 (full, full) and 21 of 22 (full, copy), with distances that
+differ between any two evaluations: an evaluation is not repeatable to the last digit, with either file.
+
+## 15. Two additions on T1: policy consensus and depth restoration (decision of the user 11/28; listed 11/28 23:46 KST, before anything of it is written, fitted or run)
+
+The two nearest alternatives in the literature that part B did not have: a policy per sensor composed with learned
+weights (Multi-Modal Policy Consensus: Chen et al., arXiv 2509.23468), and restoring the depth of the transparent
+object for a downstream module (ClearGrasp: Sajjan et al., ICRA 2020; TransCG: Fang et al., RA-L 2022). T1 only, as
+part B. When this is listed no run of the frozen benchmark has a test result (the tuning runs are in training).
+Nothing of section 13 is changed except the set of baselines of T1, which grows (below).
+
+**A. Policy consensus, a baseline.**
+
+- *Experts.* Three plain policies, one per sensor (colour, depth, thermal; each with the joint angles), each trained
+  on its own on the 700 demos with the benchmark's protocol and the setting the tuning chooses for plain rgbdt
+  (`bash scripts/run_experiment.sh V2b_place <rgb | depth | thermal> 700` with `TAG=imagenet_s<seed>`). The colour
+  expert is the plain rgb run of part A; depth and thermal are six new runs (seeds 42, 43, 44), evaluated on the five
+  test sets as every run of T1 is.
+- *Composition, the paper's rule.* At every denoising step the experts' noise predictions of the same noisy action
+  sequence are added with weights that sum to one, eps = sum_i w_i eps_i.
+- *Router.* A network from the experts' conditioning embeddings of the current observation (each expert's own encoder
+  output: its image features and the joints) to three weights (softmax), trained on the 700 demos with the experts
+  frozen and the denoising loss of the composed prediction; its last layer starts at zero, which is equal weights.
+- *Also evaluated with fixed equal weights* (the paper's ablation, and the composition of sensor policies in PoCo and
+  in modality-composable diffusion policy).
+- *Where the paper gives nothing, or this differs from it, said now.* One expert per sensor (the paper has two
+  sub-policies per modality; how they are split is not in its text). The paper gives no loss, architecture, optimizer
+  or schedule for the router and does not say whether the experts are frozen while it is trained: the choices above
+  are ours (two hidden layers of 256, AdamW 1e-4, batch 64, 30 epochs, the last state evaluated). No code of the
+  paper was found.
+- *Seeds.* The consensus of seed s composes the three experts of seed s, with a router fitted with seed s.
+
+**B. Depth restoration, then the plain policy: a reference that is trained with ground truth of the simulator.**
+
+- *Restoration.* A network from the colour image and the raw depth image to the depth image (direct regression, as
+  DFNet of TransCG; the inputs of the literature, no thermal image). Its target is the simulator's depth with the glass
+  as a surface, in the encoding of the observation (8 bits over 2 m, 96 x 96), for every frame of the 700 training
+  demos: the scripted teacher is run again on the demos' seeds with the true depth recorded next to the sensor
+  images, and the frames are checked against the stored demos.
+- *Used as the cue is.* Four fits out of fold give the restored depth of the training demos; a fit on all demos
+  restores the depth at evaluation.
+- *Policy.* Plain rgbdt on colour, restored depth, thermal and joints: ImageNet encoders, the benchmark's protocol,
+  the setting of plain rgbdt, seeds 42, 43, 44, the five test sets, with the restoration applied to every observation
+  at evaluation.
+- *Why the downstream module is the benchmark's policy and not a geometric grasp planner.* In the literature the
+  module after the restoration is learned as well (a grasp detector on the point cloud in TransCG, a pixel-wise pick
+  network in ClearGrasp). The observation's depth is 8 bits over 2 m (7.8 mm per step) at about 6 mm per pixel; a
+  planner computing the grasp from it would be limited by the benchmark's image format and not by the restoration.
+- *Why it is a reference and not a baseline.* It is trained with the true depth of the glass, which the simulator
+  gives and a set of demos does not; no baseline and not the method use anything of the kind (decision of 11/20). It
+  stands next to the true grasp point in the cue: what ground truth buys. It is in the tables, `cue` is compared with
+  it, and it is not among the baselines of item 3.
+- *Reported with it, no choice depends on it:* the error of the restored depth on the glass's pixels, per cell, on the
+  training demos out of fold.
+
+**Read-out, fixed now** (`policy/readout_v2_full.py`, changed with this commit; on the pilot's runs its output is the
+one of before but for the list of runs that do not exist yet). The baselines of T1 for item 3 of section 13 are: the
+four plain baselines, plain depth, plain thermal, the three of part B (self-attention fusion, sensor dropout, MS-Bot),
+policy consensus with the router and with equal weights. More baselines can only raise what `cue` is measured
+against. Item 4 gets: the router against equal weights, the router against plain rgbdt, `cue` against the reference
+with restored depth, that reference against plain rgbdt. No verdict depends on the reference.
+
+**Runs** (names as the read-out expects them; commands listed with the start tests, before they are queued):
+`V2b_place_<depth | thermal>_700demos_imagenet_s<seed>` (6 training runs), `V2b_place_rgbdt_700demos_consensus_s<seed>`
+and `..._consensus_equal_s<seed>` (3 router fits, 6 evaluations), `V2b_place_rgbdt_700demos_dr_imagenet_s<seed>` (5
+restoration fits, 3 training runs with their evaluations). About 125 GPU hours. They run after the runs of T1 of part
+A and the twelve runs of part B listed in section 13.
+
+**Code that is to be written** (new files only, the existing ones are not changed while runs are in training from
+this worktree): the router and its fit, the evaluation of a composed policy with a router; the recording of the true
+depth, the restoration network and its fits, the demos with restored depth, the evaluation with the restoration in
+the loop.
+
+### Code and start tests of section 15 (11/29 00:09 KST; no number of them is a result)
+
+New files, nothing existing changed: `policy/consensus_policy.py` (the router and the composed policy, on
+`policy/compose_policy.py`), `policy/train_consensus.py`, `policy/eval_consensus.py`, `scripts/run_consensus.sh`;
+`policy/depth_restore.py` (the recording of the true depth, the restoration network and its fits, the demo set with
+restored depth, the observation encoder that restores in evaluation mode).
+
+- *Policy consensus*, on the copy of 22 demos of `V2b_place`: three experts (colour, depth, thermal) trained two
+  epochs of three steps; the router fitted two epochs of five batches (its weights left the equal start: 0.35, 0.35,
+  0.30 on the training samples); the composed policy evaluated on two episodes with the router (the weights of every
+  decision are in `episodes.json`) and with equal weights. A first attempt of the router's fit stopped on a key
+  error: the configs stored in a checkpoint are resolved, so the dataset has its own copy of the observation keys;
+  fixed before this commit.
+- *Depth restoration*, on the same copy. The teacher run again on the demos' seeds gives the stored colour and depth
+  frames in 22 of 22 demos, so the true depth recorded next to them is that of the demos' frames. A fit of two folds
+  and the demo set with restored depth were made; the plain rgbdt policy with the restoring encoder trained two epochs
+  of three steps and was evaluated on two episodes, with `restore.pt` in place and without it (the restoration's
+  weights are in the policy's checkpoint and equal those of `restore.pt`). In training mode the encoder passes the
+  depth on unchanged, in evaluation mode it replaces it, on the 8-bit levels of the observation.
+- *What the recording shows about the level.* On a glass that the depth sensor "shows", the raw depth is a hole (no
+  reading; about 0.9 m from the true depth in the 8-bit image); on a glass it is blind to, it reads what is behind the
+  glass (0.07 to 0.16 m off). The glass covers about 25 of the 9216 pixels. Restoration therefore replaces a hole by
+  the glass's surface, which stands a few depth steps (7.8 mm each) in front of the table.
+
+**Commands, listed now.** All with the epochs and the learning rate that the tuning chooses for plain rgbdt, and the
+five test sets `TEST_SETS="j_cells11 k_cells11_heldout l_cells15_new m_cells15_new_heldout u_cells11_unseen"`.
+
+1. *The experts for depth and thermal (6 runs).* `GROUP=v2 TOPK=0 NTEST=55 NEVAL=660 TEST_SETS=... TAG=imagenet_s<seed>
+   EXTRA="training.seed=<seed> task.env_runner.test_set=j_cells11 task.env_runner.max_steps=240
+   policy.obs_encoder.rgb_model.weights=IMAGENET1K_V1" bash scripts/run_experiment.sh V2b_place <depth | thermal> 700`.
+2. *Policy consensus (3 lines, each after the three experts of its seed).* `GROUP=v2 NEVAL=660 TEST_SETS=... bash
+   scripts/run_consensus.sh V2b_place 700 <seed>`: the router's fit (30 epochs, batch 64, AdamW 1e-4, seed as the
+   run), the evaluation with the router, the evaluation with equal weights.
+3. *The restoration, before its runs.* `python policy/depth_restore.py truth results/data/sim_demos_V2b_place_700.zarr
+   --level V2b_place --out data/dr/V2b_place_700`, then `... fit ... --out data/dr/V2b_place_700` (four folds and the
+   fit on all demos; 15 epochs, batch 256, AdamW with a one-cycle schedule to 1e-3, L1 on all pixels plus 10 times
+   the L1 on the glass's pixels, a random shift of up to 6 pixels), then `... zarr ... --dst
+   results/data/sim_demos_V2b_place_700_dr.zarr`. The fit is judged on the training demos out of fold
+   (`report.txt`: the depth error on the glass's pixels and off them) and its settings may be changed on that, before
+   any policy is trained on its output; what is changed is written here. Nothing of a test set is read for it.
+4. *The reference (3 runs).* As 1 with `ZARR=results/data/sim_demos_V2b_place_700_dr.zarr TAG=dr_imagenet_s<seed>`,
+   the variant `rgbdt`, and in `EXTRA` also `policy.obs_encoder._target_=policy.depth_restore.RestoreDepthObsEncoder
+   +policy.obs_encoder.restore_ckpt=data/dr/V2b_place_700/restore.pt`.
+
+### The fit of the restoration (section 15 B, command 3): training demos only, before any policy is trained on it
+
+*The ground truth* (11/28 23:58 to 11/29 00:14 KST): the teacher run again on the seeds of the 700 demos gives the
+stored colour and depth frames in 700 of 700 demos, 80538 frames (`data/dr/V2b_place_700/truth.txt`).
+
+*The first fit* (11/29 00:14 to 02:17 KST; the loss of the listing: L1 over all pixels plus 10 times the L1 over the
+glass's pixels). Out of fold, mean absolute error on the glass's pixels: 470 mm raw (a hole where the sensor shows the
+glass, about 850 mm; what is behind the glass where it does not, about 90 to 180 mm), 11 mm restored over all frames
+(7 mm where the sensor shows the glass, 11 to 18 mm where it does not). But off the glass the restored depth is worse
+than the raw one: the raw depth step is exactly the true one in 0.996 of those pixels, the restored one in 0.85, with
+0.058 of them more than one step off and a mean error of 4.8 mm. The loss gave a pixel of the glass several thousand
+times the weight of another pixel (the glass is about 25 of 9216 pixels), so the network changes the scene around the
+glass to gain on the glass. A policy would be given a depth image that is disturbed where the raw one was right;
+that is a fault of this loss and not of restoring depth, so the loss is changed, as the listing allows.
+
+*The change, and how the weight is chosen (written 11/29 02:20 KST, while the two trials below are in training and before
+their reports exist).* The loss is the L1 to the true depth with a weight per pixel: a pixel of the glass counts
+1 + K times another pixel (`--glass_weight K`; K = 0 is the plain L1 over the image). Two trials on fold 0 (the
+network fitted on the other three folds, 15 epochs): K = 0 and K = 4. Chosen: the K whose share of exact pixels off
+the glass on fold 0 is at least 0.99; if both are, the one with the lower error on the glass's pixels over all
+frames; if neither is, the correction is applied only where a mask of the glass that the network also predicts is
+on, and that form is fitted and reported in the same way before it is used. Then the four folds and the fit on all
+demos are made with the chosen form. The report of the first fit is kept as `report_first_loss.txt`.
+
+*The two trials (11/29 02:19 to 03:07 KST): neither network learned to restore.* With a glass pixel counting 1 time
+and 5 times another pixel, the loss stays at the level of the raw depth from the first epoch to the last (0.00093 to
+0.00078; 0.00327 to 0.00316), and the restored depth of fold 0 is the raw depth, pixel for pixel: 468 mm on the
+glass, 0.996 exact off it, in both (`fits/V2b_place_700_dr/report_fold0_w0_e15.txt`, `..._w4_e15.txt`). An L1 over
+9216 pixels of which about 25 are to be changed holds the network at "no correction".
+
+*What the rule of 02:20 says, and why it is not followed to the letter.* Both trials have 0.99 of the pixels off the
+glass exact, and they tie on the glass, so the rule would take K = 0: a restoration that restores nothing, and a
+reference that is the plain rgbdt policy under another name. The rule assumed that a fit restores and asked only how
+much it disturbs; it had no clause for a fit that does not train. Its last clause is taken instead: the correction
+applied only where a mask of the glass that the network predicts is on. This is a choice after seeing the trials,
+on training demos, about a reference, and is said as that.
+
+*The gated form, and what it has to show (written 11/29 03:08 KST, before its trial is run).* The network gives a mask of the
+glass (cross-entropy to the glass's true pixels) and a correction of the depth (L1 to the true depth, on the glass's
+true pixels); the restored depth is the raw depth plus the correction where the network's own mask is on, so a pixel
+the network does not take for glass keeps its raw depth. One trial on fold 0, 15 epochs. It is used if, on fold 0,
+(a) at least 0.99 of the pixels off the glass are exact, (b) the error on the glass's pixels over all frames is below
+that of the raw depth in every cell, and (c) it is at most two depth steps (15.7 mm) in the cells in which the depth
+sensor shows the glass (0, 1, 3, 5; the first fit reached 7 mm there). Then the four folds and the fit on all demos
+are made with it. If it fails one of the three, no further form is tried before the user is told.
+
+*The gated trial (11/29 03:08 to 03:32 KST; `fits/V2b_place_700_dr/report_fold0_gated_e15_first.txt`): two of the
+three hold, the third does not.*
+
+| what it has to show | fold 0 | |
+|---|---|---|
+| (a) at least 0.99 of the pixels off the glass exact | 0.996, as the raw depth (0.994 to 0.998 per cell, each equal to the raw one) | holds |
+| (b) the error on the glass's pixels below that of the raw depth in every cell | 15 to 35 mm against 135 to 834 mm | holds |
+| (c) at most 15.7 mm in the cells in which the depth sensor shows the glass | 19.2, 22.8, 21.6, 19.8 mm (cells 0, 1, 3, 5) | **does not hold** |
+
+As written before the trial, no further form is tried and the user is told (11/29 03:35 KST); the four folds and the
+fit on all demos are not made. The loss was still falling in the last epochs (0.00552, 0.00528, 0.00514, 0.00508).
+
+*The same trial once more, unchanged, with three more columns in its report* (11/29 03:58 KST;
+`fits/V2b_place_700_dr/report_fold0_gated_e15.txt`; not another form: the same fit, described further; its numbers
+differ from the first by the run-to-run difference of a fit on a GPU, 18.6 to 21.2 mm in cells 0, 1, 3, 5).
+
+| cells | glass pixels on which the network's mask is on | error where the mask is on | pixels off the glass with the mask on, per frame |
+|---|---|---|---|
+| the depth sensor shows the glass (0, 1, 3, 5) | 0.97 | 6.6 to 7.7 mm | 0.6 to 0.8 |
+| colour shows it, depth does not (2, 6) | 0.91 | 8.7 to 9.9 mm | 1.7 to 2.0 |
+| faint in colour or depth (7, 8, 10) | 0.89 to 0.91 | 11.3 to 16.2 mm | 2.2 to 3.4 |
+| the thermal camera alone shows it (4, 9) | 0.75 to 0.76 | 14.5 to 16.0 mm | 3.8 to 4.1 |
+
+Where the mask is on, the restored depth is within one depth step of the true one in the cells of (c), as the first
+fit was (7 mm). What keeps the mean above 15.7 mm are the 3 of 100 glass pixels, less than one per frame, that the
+mask leaves as they are: in those cells such a pixel is a hole and counts with about 830 mm. Whether the form is used
+as it is, fitted for more epochs and checked against the same three, or replaced, is with the user.
+
+*Decision of the user (11/29, read 11/29 06:04 KST): the same form fitted for 30 epochs and checked against the same three.*
+One trial on fold 0, gated form, `--epochs 30`, nothing else changed (`python policy/depth_restore.py fit ...
+--only_fold 0 --epochs 30`). If (a), (b) and (c) hold, the four folds and the fit on all demos are made with 30
+epochs and the demo set with restored depth is written; command 3 of the listing then reads 30 epochs. If one of them
+does not hold, the user is told and nothing further is fitted. Written before the trial is started.
+
+*The trial with 30 epochs (11/29 06:05 to 06:51 KST; `fits/V2b_place_700_dr/report_fold0_gated_e30.txt`): (a) and
+(b) hold, (c) does not, by about one millimetre.*
+
+| | 15 epochs | 30 epochs | asked |
+|---|---|---|---|
+| (a) pixels off the glass that are exact | 0.996 | 0.996 | at least 0.99 |
+| (b) error on the glass below the raw depth in every cell | yes | yes (9.5 to 33.7 mm against 135 to 834 mm) | yes |
+| (c) error on the glass in cells 0, 1, 3, 5 | 18.8, 20.4, 21.2, 18.6 mm | 14.9, 16.3, 16.8, 16.7 mm | at most 15.7 mm |
+| glass pixels with the mask on, those cells | 0.97 | 0.975 | |
+| error where the mask is on, those cells | 6.6 to 7.7 mm | 5.0 to 5.9 mm | |
+
+The loss is flat at the end (0.00364, 0.00362, 0.00361). As fixed before the trial, the script stopped: the four folds
+and the fit on all demos are not made, and the user is told (11/29 06:52 KST). What is left above the line are the 2 to 3 of
+100 glass pixels that the mask does not take, each counted with the hole's 830 mm; where the mask is on the restored
+depth is 5 to 6 mm from the true one.
+
+*Decision of the user (11/29, read 11/29 16:12 KST): the gated form with 30 epochs is used as it is.* Condition (c) is not met
+(14.9, 16.3, 16.8, 16.7 mm in cells 0, 1, 3, 5 where 15.7 mm was asked) and stays recorded as not met; the form is
+not changed further. The four folds and the fit on all demos are made with 30 epochs (`python policy/depth_restore.py
+fit results/data/sim_demos_V2b_place_700.zarr --out data/dr/V2b_place_700 --epochs 30`), then the demo set with
+restored depth. Command 3 of the listing reads: the gated form (a mask of the glass by cross-entropy, a correction of
+the depth by L1 on the glass's true pixels, applied where the network's mask is on), 30 epochs, batch 256, AdamW with
+a one-cycle schedule to 1e-3, a random shift of up to 6 pixels. The files of the first fit are moved to
+`data/dr/V2b_place_700/first_loss/`.
+
+*The fit that is used (11/29 16:12 to 20:20 KST; `fits/V2b_place_700_dr/report.txt`): four folds out of fold and the
+fit on all 700 demos, gated form, 30 epochs; all exit 0.* Out of fold over the 80538 frames:
+
+| cells | error on the glass, raw | restored | glass pixels with the mask on | error where the mask is on | pixels off the glass that are exact, raw / restored |
+|---|---|---|---|---|---|
+| the depth sensor shows the glass (0, 1, 3, 5) | 828 to 841 mm | 16.5 to 17.2 mm | 0.97 | 5.3 to 5.8 mm | 0.994 / 0.994 |
+| colour shows it, depth does not (2, 6) | 140 mm | 12.6, 14.6 mm | 0.93 to 0.94 | 7.9 to 8.4 mm | 0.998 / 0.998 |
+| faint in colour or depth (7, 8, 10) | 141 to 163 mm | 14.8 to 19.6 mm | 0.90 to 0.94 | 10.0 to 12.7 mm | 0.997 to 0.998, equal |
+| the thermal camera alone shows it (4, 9) | 141 mm | 33.8, 33.6 mm | 0.76 | 17.8 to 18.2 mm | 0.998 / 0.998 |
+| all | 470 mm | 18.8 mm | 0.92 | 8.9 mm | 0.996 / 0.996 |
+
+Condition (c) is not met here either (16.5 to 17.2 mm in cells 0, 1, 3, 5), as on fold 0. Where neither colour nor depth
+shows the glass (cells 4 and 9) the restoration has the least to go on, as expected of a network that sees colour and
+depth only. The demo set with restored depth is `results/data/sim_demos_V2b_place_700_dr.zarr` (the depth out of
+fold; the other arrays are links to the demo set; checked: its depth is `train_depth.npy`, its colour and actions are
+those of the demos); the fit on all demos is `data/dr/V2b_place_700/restore.pt`. The three runs of the reference
+(command 4) are put in the queue with the other runs of this section, after the tuning.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
 `real_data/findability.py` (sections 11 and 12: the checks against real images), `real_check/` (their read-outs).
 `sim/glass_optics.py` (section 12: the optical colour model of the glass, off by default), `sim/configs/V2_place_opt.yaml`.
 `measurements/` (their outputs of 11/26). `fits/` (the reports of the cue and angle fits of the frozen benchmark). T3's cue:
-`policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `fits/V2b_two_700/`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
+`policy/hindsight_cue_nth.py`, `policy/readout_cue_two.py`, `policy/readout_cue_two_more.py`, `policy/check_cue_env_two.py`,
+`policy/config/task/glass_pick_hcue4.yaml`, `fits/V2b_two_700/`. Section 15: `policy/consensus_policy.py`, `policy/train_consensus.py`,
+`policy/eval_consensus.py`, `scripts/run_consensus.sh`, `policy/depth_restore.py`. `sim/configs/V2_place.yaml`, `sim/configs/V2_place_warm.yaml` (draft levels).
 T2: `sim/assets/gen3_lite/align_scene.xml`, `sim/configs/V2_align.yaml`, `sim/env.py` (`ALIGN_OBJECTS`, `_mat_target`,
 `placed`), `sim/teacher.py` (`_plan_align`).
 Unseen objects: `sim/assets/gen3_lite/place_unseen_scene.xml`, test set `u_cells11_unseen`. T3:
