@@ -1188,6 +1188,22 @@ cell 9").
 | validation | `j_cells11` with the seeds 200000 + k (`policy/eval.py --test_start_seed 200000`) | T1 | 660; used for the choice of the settings below and for nothing else, never in a table |
 | `w_noglass`, `x_noglass_heldout` (T3: `w_noglass_pairs`, `x_noglass_pairs_heldout`) | the scenes of `V2b_<task>_noglass`: the glass in no image | the layout reference | 660 each (T3: 360) |
 
+*What a `_heldout` set changes in these levels (noted 11/30 03:55 KST while the scenes were drawn for a look at them;
+a clarification, nothing of the sets is changed).* The sets list the three factors background, lighting and
+distractors, and a factor draws from its test pool where it has one. The levels of this version have one background
+(`xml`) and one lighting (`normal`) for training and test alike (as `L0_vis` of the first version has), so what
+differs from the training scenes in `k_cells11_heldout`, `k_pairs12_heldout`, `m_cells15_new_heldout` and the
+`x_noglass` sets is the distractors alone: `opaque_bottle` and `opaque_cup` in place of `mug`, `box`, `can` and
+`bowl` (`sim/config.py`, `SceneConfig.distractors`). The row of the table above reads as what the set is configured
+with, not as three things that differ.
+
+*Pictures.* `python sim/catalog_v2.py` draws the scenes of every cell of the three tasks from the seeds of the demo
+sets (their colour and depth images are checked against the first frames the demo sets hold), scenes of the test
+sets and the frames of one demo per task, with an index of seeds, glasses, sensor states and image positions;
+`figures/V2b_place_cells.png`, `figures/V2b_align_cells.png` and `figures/V2b_two_cells.png` are its sheets with one
+row per cell (the scene as the renderer draws it, then the three 96 x 96 images the policy gets; cyan circle: the
+glass, magenta: the second glass of T3, yellow square: the place target; red in the depth image: no reading).
+
 T3 has no generalisation sets. The left-out cells of section 5 (trained without cells 4 to 9) are a training set of
 T1 and are listed with the runs of part B.
 
