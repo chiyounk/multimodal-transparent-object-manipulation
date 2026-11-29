@@ -1698,6 +1698,15 @@ and the fit on all demos are not made, and the user is told (11/29 06:52 KST). W
 100 glass pixels that the mask does not take, each counted with the hole's 830 mm; where the mask is on the restored
 depth is 5 to 6 mm from the true one.
 
+*Decision of the user (11/29, read 11/29 16:12 KST): the gated form with 30 epochs is used as it is.* Condition (c) is not met
+(14.9, 16.3, 16.8, 16.7 mm in cells 0, 1, 3, 5 where 15.7 mm was asked) and stays recorded as not met; the form is
+not changed further. The four folds and the fit on all demos are made with 30 epochs (`python policy/depth_restore.py
+fit results/data/sim_demos_V2b_place_700.zarr --out data/dr/V2b_place_700 --epochs 30`), then the demo set with
+restored depth. Command 3 of the listing reads: the gated form (a mask of the glass by cross-entropy, a correction of
+the depth by L1 on the glass's true pixels, applied where the network's mask is on), 30 epochs, batch 256, AdamW with
+a one-cycle schedule to 1e-3, a random shift of up to 6 pixels. The files of the first fit are moved to
+`data/dr/V2b_place_700/first_loss/`.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
