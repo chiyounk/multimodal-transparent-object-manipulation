@@ -1,0 +1,10 @@
+# glass_pick_stage for a place task: the `stage` key is written by the rule with four stages (policy/msbot_place.py:
+# reach, grasp, carry, release). Everything else is glass_pick_stage.
+defaults:
+  - glass_pick_stage
+  - _self_
+
+name: glass_pick_stage_place
+
+dataset:
+  _target_: policy.msbot_place.GlassPlaceStageDataset

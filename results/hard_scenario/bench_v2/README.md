@@ -1416,6 +1416,43 @@ hours): part A about 820 GPU hours, the twelve runs of part B about 130, section
 about 200: about 1280 GPU hours, about thirteen days on four GPUs. From 11/30 05:17 KST to about 12/1 09:30 KST the
 queue runs three at once (a GPU is lent to another project's training run).
 
+### MS-Bot on T1: the stage rule of a place task and its three runs (listed 11/30 14:39 KST, before they are in the queue)
+
+Part B left MS-Bot open because its stage rule (reach, grasp, lift) has no stage for the place. The rule is written
+now, in new files only: `policy/msbot_place.py`, `policy/config/task/glass_pick_stage_place.yaml`,
+`policy/config/train_glass_msbot_place_unet_image.yaml`, `policy/train_msbot_place.sh`. `policy/msbot_encoder.py`, its
+config and the rule of the pick levels are unchanged.
+
+- *What the demos give.* The 700 demos of `V2b_place` all have one structure in their actions: gripper commanded open
+  and the arm's target moving (32 to 46 frames), commanded closed with the target still (8), closed with the target
+  moving (39 to 73), commanded open with the target still (6), open with the target moving (12).
+- *The rule, four stages.* reach: the gripper is commanded open and has not been closed yet; grasp: commanded closed
+  and the arm's target has not moved since; carry: from the first step after the close whose arm target differs from
+  the one before, while the gripper stays closed (lift, transport and lowering); release: from the first step at
+  which the gripper is commanded open again (opening and retreat). Frames per stage over the 700 demos: 27389, 5600,
+  34949, 12600; the 4200 frames within one step of a stage change are not constrained by the gate loss, as on the pick
+  levels. Up to the re-opening the labels are those of the pick rule on every frame, and on the 700 pick demos of
+  `L0_vis` the two rules are equal.
+- *What is ours in it.* The paper's stages are those of its own tasks; four stages and where they change are our
+  choice, fixed before any run with it. The lowering is not a stage of its own: the actions are joint targets, and a
+  rule on them does not tell the lowering from the transport without the arm's kinematics.
+- *The encoder.* Four stage tokens and a gate over four stages; the warm-up after which the tokens are set is one
+  epoch of these demos (1124 steps; 574 on `L0_vis`). The composed config differs from that of `policy/train_msbot.sh`
+  in the dataset class, the encoder class and the warm-up, and in nothing else (`--cfg job` of both, compared).
+- *Start test (no number of it is a result).* On eight demos of the place task: two epochs of three steps with the
+  warm-up set to two steps. All four stages had frames in the warm-up and their tokens were set; the checkpoint was
+  evaluated on two episodes of `j_cells11` and of `u_cells11_unseen`.
+- *Known before these runs, from the first version:* on `L0_vis` MS-Bot was at 0.156 over three seeds (0.161, 0.257,
+  0.051; `../lit_base/readout_seeds.txt`), with a training loss that stays on a plateau of the gate loss for a third
+  of the run of seed 42 (`../lit_base/README.md`). Nothing is changed for it here but the stages.
+
+Runs: `EPOCHS=101 GROUP=v2 TOPK=0 NTEST=55 NEVAL=660 TRAIN=policy/train_msbot_place.sh TEST_SETS="j_cells11
+k_cells11_heldout l_cells15_new m_cells15_new_heldout u_cells11_unseen" TAG=msbot_s<seed> EXTRA="training.seed=<seed>
+optimizer.lr=3e-4 task.env_runner.test_set=j_cells11 task.env_runner.max_steps=240
+policy.obs_encoder.rgb_model.weights=IMAGENET1K_V1" bash scripts/run_experiment.sh V2b_place rgbdt 700`, seeds 42, 43,
+44: the setting of plain rgbdt, as the other two baselines from the literature. They stand in the queue after the
+twelve runs of part B.
+
 ## 14. The method's cue for two targets (T3): steps and read-out (listed 11/28 17:42 KST, before anything of it is fitted)
 
 Section 13 leaves the cue of T3 to be designed and listed before its runs. This lists the first step. It uses the 700
