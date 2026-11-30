@@ -1,0 +1,15 @@
+# The stage-guided fusion baseline (train_glass_msbot_unet_image) on a place task: four stages in place of three
+# (policy/msbot_place.py). Everything but the stage rule of the dataset, the number of stages of the encoder and the
+# length of the warm-up is train_glass_msbot_unet_image.
+defaults:
+  - train_glass_msbot_unet_image
+  - override task: glass_pick_stage_place
+  - _self_
+
+name: train_glass_msbot_place_unet_image
+exp_name: "msbot_place_rgbdt"
+
+policy:
+  obs_encoder:
+    _target_: policy.msbot_place.StageFusionPlaceObsEncoder
+    warmup_steps: 1124         # one epoch of the 700 demos of V2b_place; then the stage tokens are set
