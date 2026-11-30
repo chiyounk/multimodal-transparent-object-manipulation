@@ -1453,6 +1453,53 @@ policy.obs_encoder.rgb_model.weights=IMAGENET1K_V1" bash scripts/run_experiment.
 44: the setting of plain rgbdt, as the other two baselines from the literature. They stand in the queue after the
 twelve runs of part B.
 
+### The left-out cells on T1: the training set, the fits, the nine runs and their read-out (listed 11/30 14:42 KST, before the cues of the subset are fitted)
+
+Part B names it: policies trained without cells 4 to 9 and tested on them. As 3b of the first version
+(`../cue_gate/README.md`), on the frozen T1 and with three seeds.
+
+- *The training set.* `results/data/sim_demos_V2b_place_400_nosingle.zarr`: the demos of the 700 that are in cells 0,
+  1, 2, 3 and 10 (`python policy/subset_demos.py results/data/sim_demos_V2b_place_700.zarr <it> --cells 0 --cells 1
+  --cells 2 --cells 3 --cells 10`; 140 + 3 x 70 + 50 = 400 demos, 46135 frames). In it at most one sensor is blind at
+  a time, or all three are faint. Left out: cells 4 to 9, in which one sensor alone shows the glass, fully or
+  faintly, and the other two are blind at once. Every sensor still has its three states in the training set. Cell 9,
+  the open cell of T1, is among the cells left out; it is in the totals and is given apart.
+- *The fits, on the 400 demos, with the commands of the frozen fits:* `python policy/hindsight_cue.py <the 400 demos>
+  --level V2b_place --out data/hcue/V2b_place_400_nosingle` (the method's grasp cue), the same with `--mode early
+  --out ..._nosingle_early` (the one network) and with `--event release --out ..._nosingle_release` (the place cue);
+  then `python policy/check_cue_env.py <fit>/cue.pt --level V2b_place --test_set <j_cells11 | k_cells11_heldout>` for
+  the first two (`data/runs/v2_nosingle_fits.sh`). Reported before the runs, with no policy: the share of the test
+  scenes with the grasp cue within 1.5 cm of the glass, in the cells left out and in the cells of the training set,
+  for the method and for the one network. The runs are made whatever this shows.
+- *The runs (9), seeds 42, 43, 44:* plain rgbdt (`TAG=nosingle_imagenet_s<seed>`; `EPOCHS=101`, `optimizer.lr=3e-4`
+  and the ImageNet override in `EXTRA`), `cue` (`TAG=nosingle_hcg2_cue_s<seed>`; `EPOCHS=201 CUES=2
+  TRAIN="policy/train_cuegate.sh cue"`, `task.hcue_dir=data/hcue/V2b_place_400_nosingle
+  task.hcue_dir2=data/hcue/V2b_place_400_nosingle_release`) and the one network (`TAG=nosingle_hcg2_cue_early_s<seed>`;
+  the same with `task.hcue_dir=data/hcue/V2b_place_400_nosingle_early`), each with
+  `ZARR=results/data/sim_demos_V2b_place_400_nosingle.zarr GROUP=v2 TOPK=0 NTEST=55 NEVAL=660 TEST_SETS="j_cells11
+  k_cells11_heldout"`, `training.seed=<seed> task.env_runner.test_set=j_cells11 task.env_runner.max_steps=240` and
+  `bash scripts/run_experiment.sh V2b_place rgbdt 400`. The settings are those the tuning chose on the 700 demos; an
+  epoch of the subset has 4/7 of the steps, as in the first version. The cues are fitted once and shared by the
+  seeds. The two headline test sets: 1320 episodes per run, 720 in the cells left out and 600 in the others.
+- *Read-out, fixed now* (`python policy/readout_v2_leaveout.py > results/hard_scenario/v2/readout_leaveout.txt`; the
+  script is written and committed before the runs start). Runs paired by seed on the same episodes and pooled,
+  two-sided sign test, p < 0.05; over the episodes of the cells left out, over those of the cells of the training
+  set, and per cell:
+  1. `cue` against the one network;
+  2. `cue` and the one network each against plain rgbdt;
+  3. what leaving the cells out costs: each of the three against its run of part A on the 700 demos, on the same
+     episodes.
+
+  "With two sensors blind at once for the first time, `cue` is above the one network" is said only if item 1 holds
+  over the episodes of the cells left out; if it does not, that is what is reported.
+  *The script (11/30 14:44 KST, no run of the nine exists):* `policy/readout_v2_leaveout.py`, tested with the pilot's
+  three runs of seed 42 on the 700 demos standing in for both training sets (`--root results/hard_scenario/bench_v2
+  --seeds 42 --suffix "" --sub "rgbdt_700demos_{tag}"`): item 3 then shows no episode of difference, and the episodes
+  only one of `cue` and plain rgbdt solves add up to those of `readout_pilot_b.txt` (443 and 57). Nothing of that
+  output is a result of this experiment.
+- *Order and cost.* The nine lines stand after those of section 15. About 80 GPU hours (a run on the subset has 4/7
+  of the training steps and two evaluations).
+
 ## 14. The method's cue for two targets (T3): steps and read-out (listed 11/28 17:42 KST, before anything of it is fitted)
 
 Section 13 leaves the cue of T3 to be designed and listed before its runs. This lists the first step. It uses the 700
