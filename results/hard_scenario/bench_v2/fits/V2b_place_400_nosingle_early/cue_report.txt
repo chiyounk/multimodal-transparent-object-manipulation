@@ -1,0 +1,10 @@
+
+training demos, out of fold, one network on the five channels: 400 episodes, first frame
+| cell | n | pixel error (median) | within 1.5 px | best single sensor within 1.5 px | error on the table, cm (median) | within 1 cm | within 1.5 cm | the same with the true height: within 1 cm | height within 2.5 cm | gate rgb / depth / thermal (median) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 140 | 0.17 | 1.00 | 1.00 | 0.31 | 0.99 | 1.00 | 0.98 | 1.00 | 1.00 / 1.00 / 1.00 |
+| 1 | 70 | 0.19 | 0.99 | 0.99 | 0.45 | 0.96 | 1.00 | 0.94 | 0.99 | 1.00 / 1.00 / 1.00 |
+| 2 | 70 | 0.42 | 0.94 | 0.94 | 0.62 | 0.76 | 0.93 | 0.61 | 0.97 | 1.00 / 1.00 / 1.00 |
+| 3 | 70 | 0.18 | 1.00 | 1.00 | 0.38 | 0.97 | 0.99 | 0.99 | 0.99 | 1.00 / 1.00 / 1.00 |
+| 10 | 50 | 0.32 | 0.96 | 0.96 | 0.64 | 0.78 | 0.92 | 0.70 | 0.96 | 1.00 / 1.00 / 1.00 |
+| all | 400 | 0.21 | 0.98 | 0.98 | 0.41 | 0.91 | 0.97 | 0.88 | 0.98 | 1.00 / 1.00 / 1.00 |

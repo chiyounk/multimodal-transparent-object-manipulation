@@ -1500,6 +1500,33 @@ Part B names it: policies trained without cells 4 to 9 and tested on them. As 3b
 - *Order and cost.* The nine lines stand after those of section 15. About 80 GPU hours (a run on the subset has 4/7
   of the training steps and two evaluations).
 
+*The cue alone on the test scenes, and the start test (11/30 15:53 KST; the fits ended 15:32 KST, all exit 0; no policy is in
+these numbers; the positions are read from the simulator for this report only).* Share of the scenes with the grasp
+cue within 1.5 cm of the glass, as the mean over the cells of a group, on `j_cells11` and on `k_cells11_heldout` (360
+and 300 scenes per group and set; reports in [`fits/V2b_place_400_nosingle/`](fits/V2b_place_400_nosingle/),
+[`_early/`](fits/V2b_place_400_nosingle_early/), [`_release/`](fits/V2b_place_400_nosingle_release/)):
+
+| fitted on | cue | cells left out (4 to 9) | of them cell 4 (thermal alone shows) | cells of the training set |
+|---|---|---|---|---|
+| the 400 demos without cells 4 to 9 | the method | 0.70, 0.63 | 0.70, 0.55 | 0.94, 0.90 |
+| | the one network | 0.53, 0.50 | 0.00, 0.00 | 0.98, 0.95 |
+| the 700 demos (the frozen fits) | the method | 0.75, 0.70 | 0.82, 0.68 | 0.96, 0.94 |
+| | the one network | 0.63, 0.63 | 0.28, 0.30 | 0.97, 0.95 |
+
+Per cell left out (4 to 9, `j` then `k`): the method 0.70, 0.95, 0.95, 0.88, 0.57, 0.13 and 0.55, 0.93, 0.95, 0.85,
+0.33, 0.17; the one network 0.00, 1.00, 0.98, 0.88, 0.30, 0.02 and 0.00, 0.97, 0.95, 0.82, 0.25, 0.00. Fitted without
+the six cells, the one network does not find the glass where the thermal image alone shows it (cell 4: median error
+14 cm, no scene within 1.5 cm), and the method's cue is within 1.5 cm in 0.70 and 0.55 of those scenes; where the
+colour or the depth image alone shows it (cells 5, 6, 7) the two are equal; in the cells of the training set the one
+network is a few points above. A description of the cues (no test on it); the runs are made as listed, and what the
+policies do with these cues is what items 1 to 3 read. The place cue on the 400 demos is within 1.5 px in 0.94 of
+them out of fold.
+
+Start test (no number of it is a result): `cue` with the method's cues and with the one network's, each two epochs of
+three steps on the 400 demos (`training.debug=true`) and an evaluation of its checkpoint on two episodes of each test
+set; both trained, saved and evaluated with the code as it is. The nine commands were composed with `--cfg job`
+(seeds 42 and 44: the epochs, the rate, the demo set, the cue folders and the test set are those listed).
+
 ## 14. The method's cue for two targets (T3): steps and read-out (listed 11/28 17:42 KST, before anything of it is fitted)
 
 Section 13 leaves the cue of T3 to be designed and listed before its runs. This lists the first step. It uses the 700
