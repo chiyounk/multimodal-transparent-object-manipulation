@@ -1492,6 +1492,11 @@ Part B names it: policies trained without cells 4 to 9 and tested on them. As 3b
 
   "With two sensors blind at once for the first time, `cue` is above the one network" is said only if item 1 holds
   over the episodes of the cells left out; if it does not, that is what is reported.
+  *The script (11/30 14:44 KST, no run of the nine exists):* `policy/readout_v2_leaveout.py`, tested with the pilot's
+  three runs of seed 42 on the 700 demos standing in for both training sets (`--root results/hard_scenario/bench_v2
+  --seeds 42 --suffix "" --sub "rgbdt_700demos_{tag}"`): item 3 then shows no episode of difference, and the episodes
+  only one of `cue` and plain rgbdt solves add up to those of `readout_pilot_b.txt` (443 and 57). Nothing of that
+  output is a result of this experiment.
 - *Order and cost.* The nine lines stand after those of section 15. About 80 GPU hours (a run on the subset has 4/7
   of the training steps and two evaluations).
 
