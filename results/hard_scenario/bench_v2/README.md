@@ -1363,6 +1363,59 @@ saved and evaluated with the code as it is; no number of it is a result. Listed 
 
 These twelve runs go into the queue after the runs of part A on T1.
 
+### The tuning's result, and the runs that go into the queue with it (11/30 14:23 KST, before any of them is started)
+
+The twelve tuning runs ended 11/30 14:16 KST; none failed. `python policy/readout_v2_tune.py`
+([`../v2_tune/readout.txt`](../v2_tune/readout.txt)), the macro average over the eleven cells on the 660 validation
+episodes:
+
+| policy | 101 epochs, 1e-4 | 101 epochs, 3e-4 | 201 epochs, 1e-4 | 201 epochs, 3e-4 | chosen by the rule |
+|---|---|---|---|---|---|
+| plain rgbdt | 0.541 | **0.571** | 0.556 | 0.570 | 101 epochs, 3e-4 |
+| `cue` | 0.852 | 0.836 | **0.862** | 0.832 | 201 epochs, 1e-4 |
+| the one network | 0.782 | 0.776 | **0.795** | 0.791 | 201 epochs, 1e-4 |
+
+**The settings, as chosen.** The four plain baselines and the layout reference of every task: 101 epochs, 3e-4.
+`cue` and the one network on every task: 201 epochs, 1e-4. The 201-epoch settings are used as chosen (decision of the
+user of 11/30 03:21 KST, above). With them, as listed before the tuning had a result: self-attention fusion, sensor
+dropout and the plain runs of section 15 (the experts for depth and thermal, the reference with restored depth) take
+the setting of plain rgbdt; the second policy keeps 101 epochs and the rate of its config in both arms.
+
+*What the table shows besides the choice (a description, not fixed in advance; nothing is decided on it).* Within a
+policy the four settings are 0.02 to 0.03 apart; at the same setting plain rgbdt is 0.2 to 0.3 below the other two and
+`cue` 0.04 to 0.07 above the one network (one seed, validation episodes). The method and its control are
+trained twice as long as the baselines in every table of this version. That is the rule's choice per policy and not a
+budget set for the baselines: plain rgbdt with 201 epochs is at 0.556 and 0.570, not above its 0.571 with 101, and
+`cue` with 101 epochs is at 0.852 and 0.836, both above every setting of plain rgbdt and of the one network. The
+table above is what is shown for it. `cue` and the one network get the same setting.
+
+**The lines, in the order they are put in the queue** (78; before the lines of the first version that have not
+started). Every command was composed with its training script and `--cfg job` before this was written (the epochs, the
+rate, the seed, the task file, the observations, the cue folders, the demo set, the level and the test set of the
+rollouts are those listed); the three levels `V2b_<task>_noglass` each gave eight demos through `sim/collect_demos.py`
+(a start test; the demos of the runs are collected by the runs).
+
+1. *Part A 2 and 3 (57 lines):* T1, T2, T3; per task seed 42, 43, 44; per seed plain rgbdt, rgbd, rgbt, rgb, `cue`,
+   the one network, and with seed 42 the task's layout reference. As listed in part A, with `EPOCHS=101` and
+   `optimizer.lr=3e-4` in `EXTRA` for the plain runs and the layout references, and `EPOCHS=201` for `cue` and the one
+   network (T3 as listed in section 14).
+2. *The first twelve runs of part B (12 lines):* per seed self-attention fusion, sensor dropout (`EPOCHS=101`,
+   `optimizer.lr=3e-4`), the second policy without and with the cue (`EPOCHS=101`).
+3. *Section 15 (9 lines):* per seed the experts for depth and thermal and the reference with restored depth
+   (`EPOCHS=101`, `optimizer.lr=3e-4`). The three lines of policy consensus are added when the three experts of their
+   seed have finished (`scripts/run_consensus.sh` stops without their checkpoints).
+
+Part B and section 15 stand after all of part A and not between T1 and T2: the order of the runs enters no result.
+The claim of section 13 on T1 is read against the baselines of part B and section 15 too, so it is read when those
+have ended; T2 and T3 need part A only. Not listed yet, as above: MS-Bot (the stage rule with the stages of the
+place), the true grasp point as the cue (needs the `cue` runs of part A), the left-out cells (the subset and its fits).
+
+**Cost with these settings** (measured in the tuning with four runs at once: a 101-epoch run of T1 with one evaluation
+8.4 to 10 hours, a 201-epoch run 14 to 17; an evaluation of 660 episodes 35 minutes; the pilot's run of T3 13.6
+hours): part A about 820 GPU hours, the twelve runs of part B about 130, section 15 about 125, what is not listed yet
+about 200: about 1280 GPU hours, about thirteen days on four GPUs. From 11/30 05:17 KST to about 12/1 09:30 KST the
+queue runs three at once (a GPU is lent to another project's training run).
+
 ## 14. The method's cue for two targets (T3): steps and read-out (listed 11/28 17:42 KST, before anything of it is fitted)
 
 Section 13 leaves the cue of T3 to be designed and listed before its runs. This lists the first step. It uses the 700
