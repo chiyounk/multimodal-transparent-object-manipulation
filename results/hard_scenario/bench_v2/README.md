@@ -1188,6 +1188,22 @@ cell 9").
 | validation | `j_cells11` with the seeds 200000 + k (`policy/eval.py --test_start_seed 200000`) | T1 | 660; used for the choice of the settings below and for nothing else, never in a table |
 | `w_noglass`, `x_noglass_heldout` (T3: `w_noglass_pairs`, `x_noglass_pairs_heldout`) | the scenes of `V2b_<task>_noglass`: the glass in no image | the layout reference | 660 each (T3: 360) |
 
+*What a `_heldout` set changes in these levels (noted 11/30 03:55 KST while the scenes were drawn for a look at them;
+a clarification, nothing of the sets is changed).* The sets list the three factors background, lighting and
+distractors, and a factor draws from its test pool where it has one. The levels of this version have one background
+(`xml`) and one lighting (`normal`) for training and test alike (as `L0_vis` of the first version has), so what
+differs from the training scenes in `k_cells11_heldout`, `k_pairs12_heldout`, `m_cells15_new_heldout` and the
+`x_noglass` sets is the distractors alone: `opaque_bottle` and `opaque_cup` in place of `mug`, `box`, `can` and
+`bowl` (`sim/config.py`, `SceneConfig.distractors`). The row of the table above reads as what the set is configured
+with, not as three things that differ.
+
+*Pictures.* `python sim/catalog_v2.py` draws the scenes of every cell of the three tasks from the seeds of the demo
+sets (their colour and depth images are checked against the first frames the demo sets hold), scenes of the test
+sets and the frames of one demo per task, with an index of seeds, glasses, sensor states and image positions;
+`figures/V2b_place_cells.png`, `figures/V2b_align_cells.png` and `figures/V2b_two_cells.png` are its sheets with one
+row per cell (the scene as the renderer draws it, then the three 96 x 96 images the policy gets; cyan circle: the
+glass, magenta: the second glass of T3, yellow square: the place target; red in the depth image: no reading).
+
 T3 has no generalisation sets. The left-out cells of section 5 (trained without cells 4 to 9) are a training set of
 T1 and are listed with the runs of part B.
 
@@ -1346,6 +1362,170 @@ saved and evaluated with the code as it is; no number of it is a result. Listed 
   fits.
 
 These twelve runs go into the queue after the runs of part A on T1.
+
+### The tuning's result, and the runs that go into the queue with it (11/30 14:23 KST, before any of them is started)
+
+The twelve tuning runs ended 11/30 14:16 KST; none failed. `python policy/readout_v2_tune.py`
+([`../v2_tune/readout.txt`](../v2_tune/readout.txt)), the macro average over the eleven cells on the 660 validation
+episodes:
+
+| policy | 101 epochs, 1e-4 | 101 epochs, 3e-4 | 201 epochs, 1e-4 | 201 epochs, 3e-4 | chosen by the rule |
+|---|---|---|---|---|---|
+| plain rgbdt | 0.541 | **0.571** | 0.556 | 0.570 | 101 epochs, 3e-4 |
+| `cue` | 0.852 | 0.836 | **0.862** | 0.832 | 201 epochs, 1e-4 |
+| the one network | 0.782 | 0.776 | **0.795** | 0.791 | 201 epochs, 1e-4 |
+
+**The settings, as chosen.** The four plain baselines and the layout reference of every task: 101 epochs, 3e-4.
+`cue` and the one network on every task: 201 epochs, 1e-4. The 201-epoch settings are used as chosen (decision of the
+user of 11/30 03:21 KST, above). With them, as listed before the tuning had a result: self-attention fusion, sensor
+dropout and the plain runs of section 15 (the experts for depth and thermal, the reference with restored depth) take
+the setting of plain rgbdt; the second policy keeps 101 epochs and the rate of its config in both arms.
+
+*What the table shows besides the choice (a description, not fixed in advance; nothing is decided on it).* Within a
+policy the four settings are 0.02 to 0.03 apart; at the same setting plain rgbdt is 0.2 to 0.3 below the other two and
+`cue` 0.04 to 0.07 above the one network (one seed, validation episodes). The method and its control are
+trained twice as long as the baselines in every table of this version. That is the rule's choice per policy and not a
+budget set for the baselines: plain rgbdt with 201 epochs is at 0.556 and 0.570, not above its 0.571 with 101, and
+`cue` with 101 epochs is at 0.852 and 0.836, both above every setting of plain rgbdt and of the one network. The
+table above is what is shown for it. `cue` and the one network get the same setting.
+
+**The lines, in the order they are put in the queue** (78; before the lines of the first version that have not
+started). Every command was composed with its training script and `--cfg job` before this was written (the epochs, the
+rate, the seed, the task file, the observations, the cue folders, the demo set, the level and the test set of the
+rollouts are those listed); the three levels `V2b_<task>_noglass` each gave eight demos through `sim/collect_demos.py`
+(a start test; the demos of the runs are collected by the runs).
+
+1. *Part A 2 and 3 (57 lines):* T1, T2, T3; per task seed 42, 43, 44; per seed plain rgbdt, rgbd, rgbt, rgb, `cue`,
+   the one network, and with seed 42 the task's layout reference. As listed in part A, with `EPOCHS=101` and
+   `optimizer.lr=3e-4` in `EXTRA` for the plain runs and the layout references, and `EPOCHS=201` for `cue` and the one
+   network (T3 as listed in section 14).
+2. *The first twelve runs of part B (12 lines):* per seed self-attention fusion, sensor dropout (`EPOCHS=101`,
+   `optimizer.lr=3e-4`), the second policy without and with the cue (`EPOCHS=101`).
+3. *Section 15 (9 lines):* per seed the experts for depth and thermal and the reference with restored depth
+   (`EPOCHS=101`, `optimizer.lr=3e-4`). The three lines of policy consensus are added when the three experts of their
+   seed have finished (`scripts/run_consensus.sh` stops without their checkpoints).
+
+Part B and section 15 stand after all of part A and not between T1 and T2: the order of the runs enters no result.
+The claim of section 13 on T1 is read against the baselines of part B and section 15 too, so it is read when those
+have ended; T2 and T3 need part A only. Not listed yet, as above: MS-Bot (the stage rule with the stages of the
+place), the true grasp point as the cue (needs the `cue` runs of part A), the left-out cells (the subset and its fits).
+
+**Cost with these settings** (measured in the tuning with four runs at once: a 101-epoch run of T1 with one evaluation
+8.4 to 10 hours, a 201-epoch run 14 to 17; an evaluation of 660 episodes 35 minutes; the pilot's run of T3 13.6
+hours): part A about 820 GPU hours, the twelve runs of part B about 130, section 15 about 125, what is not listed yet
+about 200: about 1280 GPU hours, about thirteen days on four GPUs. From 11/30 05:17 KST to about 12/1 09:30 KST the
+queue runs three at once (a GPU is lent to another project's training run).
+
+### MS-Bot on T1: the stage rule of a place task and its three runs (listed 11/30 14:39 KST, before they are in the queue)
+
+Part B left MS-Bot open because its stage rule (reach, grasp, lift) has no stage for the place. The rule is written
+now, in new files only: `policy/msbot_place.py`, `policy/config/task/glass_pick_stage_place.yaml`,
+`policy/config/train_glass_msbot_place_unet_image.yaml`, `policy/train_msbot_place.sh`. `policy/msbot_encoder.py`, its
+config and the rule of the pick levels are unchanged.
+
+- *What the demos give.* The 700 demos of `V2b_place` all have one structure in their actions: gripper commanded open
+  and the arm's target moving (32 to 46 frames), commanded closed with the target still (8), closed with the target
+  moving (39 to 73), commanded open with the target still (6), open with the target moving (12).
+- *The rule, four stages.* reach: the gripper is commanded open and has not been closed yet; grasp: commanded closed
+  and the arm's target has not moved since; carry: from the first step after the close whose arm target differs from
+  the one before, while the gripper stays closed (lift, transport and lowering); release: from the first step at
+  which the gripper is commanded open again (opening and retreat). Frames per stage over the 700 demos: 27389, 5600,
+  34949, 12600; the 4200 frames within one step of a stage change are not constrained by the gate loss, as on the pick
+  levels. Up to the re-opening the labels are those of the pick rule on every frame, and on the 700 pick demos of
+  `L0_vis` the two rules are equal.
+- *What is ours in it.* The paper's stages are those of its own tasks; four stages and where they change are our
+  choice, fixed before any run with it. The lowering is not a stage of its own: the actions are joint targets, and a
+  rule on them does not tell the lowering from the transport without the arm's kinematics.
+- *The encoder.* Four stage tokens and a gate over four stages; the warm-up after which the tokens are set is one
+  epoch of these demos (1124 steps; 574 on `L0_vis`). The composed config differs from that of `policy/train_msbot.sh`
+  in the dataset class, the encoder class and the warm-up, and in nothing else (`--cfg job` of both, compared).
+- *Start test (no number of it is a result).* On eight demos of the place task: two epochs of three steps with the
+  warm-up set to two steps. All four stages had frames in the warm-up and their tokens were set; the checkpoint was
+  evaluated on two episodes of `j_cells11` and of `u_cells11_unseen`.
+- *Known before these runs, from the first version:* on `L0_vis` MS-Bot was at 0.156 over three seeds (0.161, 0.257,
+  0.051; `../lit_base/readout_seeds.txt`), with a training loss that stays on a plateau of the gate loss for a third
+  of the run of seed 42 (`../lit_base/README.md`). Nothing is changed for it here but the stages.
+
+Runs: `EPOCHS=101 GROUP=v2 TOPK=0 NTEST=55 NEVAL=660 TRAIN=policy/train_msbot_place.sh TEST_SETS="j_cells11
+k_cells11_heldout l_cells15_new m_cells15_new_heldout u_cells11_unseen" TAG=msbot_s<seed> EXTRA="training.seed=<seed>
+optimizer.lr=3e-4 task.env_runner.test_set=j_cells11 task.env_runner.max_steps=240
+policy.obs_encoder.rgb_model.weights=IMAGENET1K_V1" bash scripts/run_experiment.sh V2b_place rgbdt 700`, seeds 42, 43,
+44: the setting of plain rgbdt, as the other two baselines from the literature. They stand in the queue after the
+twelve runs of part B.
+
+### The left-out cells on T1: the training set, the fits, the nine runs and their read-out (listed 11/30 14:42 KST, before the cues of the subset are fitted)
+
+Part B names it: policies trained without cells 4 to 9 and tested on them. As 3b of the first version
+(`../cue_gate/README.md`), on the frozen T1 and with three seeds.
+
+- *The training set.* `results/data/sim_demos_V2b_place_400_nosingle.zarr`: the demos of the 700 that are in cells 0,
+  1, 2, 3 and 10 (`python policy/subset_demos.py results/data/sim_demos_V2b_place_700.zarr <it> --cells 0 --cells 1
+  --cells 2 --cells 3 --cells 10`; 140 + 3 x 70 + 50 = 400 demos, 46135 frames). In it at most one sensor is blind at
+  a time, or all three are faint. Left out: cells 4 to 9, in which one sensor alone shows the glass, fully or
+  faintly, and the other two are blind at once. Every sensor still has its three states in the training set. Cell 9,
+  the open cell of T1, is among the cells left out; it is in the totals and is given apart.
+- *The fits, on the 400 demos, with the commands of the frozen fits:* `python policy/hindsight_cue.py <the 400 demos>
+  --level V2b_place --out data/hcue/V2b_place_400_nosingle` (the method's grasp cue), the same with `--mode early
+  --out ..._nosingle_early` (the one network) and with `--event release --out ..._nosingle_release` (the place cue);
+  then `python policy/check_cue_env.py <fit>/cue.pt --level V2b_place --test_set <j_cells11 | k_cells11_heldout>` for
+  the first two (`data/runs/v2_nosingle_fits.sh`). Reported before the runs, with no policy: the share of the test
+  scenes with the grasp cue within 1.5 cm of the glass, in the cells left out and in the cells of the training set,
+  for the method and for the one network. The runs are made whatever this shows.
+- *The runs (9), seeds 42, 43, 44:* plain rgbdt (`TAG=nosingle_imagenet_s<seed>`; `EPOCHS=101`, `optimizer.lr=3e-4`
+  and the ImageNet override in `EXTRA`), `cue` (`TAG=nosingle_hcg2_cue_s<seed>`; `EPOCHS=201 CUES=2
+  TRAIN="policy/train_cuegate.sh cue"`, `task.hcue_dir=data/hcue/V2b_place_400_nosingle
+  task.hcue_dir2=data/hcue/V2b_place_400_nosingle_release`) and the one network (`TAG=nosingle_hcg2_cue_early_s<seed>`;
+  the same with `task.hcue_dir=data/hcue/V2b_place_400_nosingle_early`), each with
+  `ZARR=results/data/sim_demos_V2b_place_400_nosingle.zarr GROUP=v2 TOPK=0 NTEST=55 NEVAL=660 TEST_SETS="j_cells11
+  k_cells11_heldout"`, `training.seed=<seed> task.env_runner.test_set=j_cells11 task.env_runner.max_steps=240` and
+  `bash scripts/run_experiment.sh V2b_place rgbdt 400`. The settings are those the tuning chose on the 700 demos; an
+  epoch of the subset has 4/7 of the steps, as in the first version. The cues are fitted once and shared by the
+  seeds. The two headline test sets: 1320 episodes per run, 720 in the cells left out and 600 in the others.
+- *Read-out, fixed now* (`python policy/readout_v2_leaveout.py > results/hard_scenario/v2/readout_leaveout.txt`; the
+  script is written and committed before the runs start). Runs paired by seed on the same episodes and pooled,
+  two-sided sign test, p < 0.05; over the episodes of the cells left out, over those of the cells of the training
+  set, and per cell:
+  1. `cue` against the one network;
+  2. `cue` and the one network each against plain rgbdt;
+  3. what leaving the cells out costs: each of the three against its run of part A on the 700 demos, on the same
+     episodes.
+
+  "With two sensors blind at once for the first time, `cue` is above the one network" is said only if item 1 holds
+  over the episodes of the cells left out; if it does not, that is what is reported.
+  *The script (11/30 14:44 KST, no run of the nine exists):* `policy/readout_v2_leaveout.py`, tested with the pilot's
+  three runs of seed 42 on the 700 demos standing in for both training sets (`--root results/hard_scenario/bench_v2
+  --seeds 42 --suffix "" --sub "rgbdt_700demos_{tag}"`): item 3 then shows no episode of difference, and the episodes
+  only one of `cue` and plain rgbdt solves add up to those of `readout_pilot_b.txt` (443 and 57). Nothing of that
+  output is a result of this experiment.
+- *Order and cost.* The nine lines stand after those of section 15. About 80 GPU hours (a run on the subset has 4/7
+  of the training steps and two evaluations).
+
+*The cue alone on the test scenes, and the start test (11/30 15:53 KST; the fits ended 15:32 KST, all exit 0; no policy is in
+these numbers; the positions are read from the simulator for this report only).* Share of the scenes with the grasp
+cue within 1.5 cm of the glass, as the mean over the cells of a group, on `j_cells11` and on `k_cells11_heldout` (360
+and 300 scenes per group and set; reports in [`fits/V2b_place_400_nosingle/`](fits/V2b_place_400_nosingle/),
+[`_early/`](fits/V2b_place_400_nosingle_early/), [`_release/`](fits/V2b_place_400_nosingle_release/)):
+
+| fitted on | cue | cells left out (4 to 9) | of them cell 4 (thermal alone shows) | cells of the training set |
+|---|---|---|---|---|
+| the 400 demos without cells 4 to 9 | the method | 0.70, 0.63 | 0.70, 0.55 | 0.94, 0.90 |
+| | the one network | 0.53, 0.50 | 0.00, 0.00 | 0.98, 0.95 |
+| the 700 demos (the frozen fits) | the method | 0.75, 0.70 | 0.82, 0.68 | 0.96, 0.94 |
+| | the one network | 0.63, 0.63 | 0.28, 0.30 | 0.97, 0.95 |
+
+Per cell left out (4 to 9, `j` then `k`): the method 0.70, 0.95, 0.95, 0.88, 0.57, 0.13 and 0.55, 0.93, 0.95, 0.85,
+0.33, 0.17; the one network 0.00, 1.00, 0.98, 0.88, 0.30, 0.02 and 0.00, 0.97, 0.95, 0.82, 0.25, 0.00. Fitted without
+the six cells, the one network does not find the glass where the thermal image alone shows it (cell 4: median error
+14 cm, no scene within 1.5 cm), and the method's cue is within 1.5 cm in 0.70 and 0.55 of those scenes; where the
+colour or the depth image alone shows it (cells 5, 6, 7) the two are equal; in the cells of the training set the one
+network is a few points above. A description of the cues (no test on it); the runs are made as listed, and what the
+policies do with these cues is what items 1 to 3 read. The place cue on the 400 demos is within 1.5 px in 0.94 of
+them out of fold.
+
+Start test (no number of it is a result): `cue` with the method's cues and with the one network's, each two epochs of
+three steps on the 400 demos (`training.debug=true`) and an evaluation of its checkpoint on two episodes of each test
+set; both trained, saved and evaluated with the code as it is. The nine commands were composed with `--cfg job`
+(seeds 42 and 44: the epochs, the rate, the demo set, the cue folders and the test set are those listed).
 
 ## 14. The method's cue for two targets (T3): steps and read-out (listed 11/28 17:42 KST, before anything of it is fitted)
 

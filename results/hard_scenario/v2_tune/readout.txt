@@ -1,0 +1,9 @@
+## Tuning on T1 (V2b_place, 700 demos, seed 42): macro average on the 660 validation episodes
+
+| policy | 101 epochs, 1e-4 | 101 epochs, 3e-4 | 201 epochs, 1e-4 | 201 epochs, 3e-4 | chosen |
+|---|---|---|---|---|---|
+| plain rgbdt | 0.541 | 0.571 | 0.556 | 0.570 | 101 epochs, 3e-4 |
+| `cue` | 0.852 | 0.836 | 0.862 | 0.832 | 201 epochs, 1e-4 |
+| one network | 0.782 | 0.776 | 0.795 | 0.791 | 201 epochs, 1e-4 |
+
+The setting of plain rgbdt is that of the four plain baselines and of the layout reference on every task; those of `cue` and of the one network are theirs on every task.
