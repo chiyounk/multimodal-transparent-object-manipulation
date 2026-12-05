@@ -316,3 +316,7 @@ data/runs/fv_queue.sh: line 28: data/runs/fv_cap.txt: No such file or directory
 [12-05 10:19 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_s44 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
 [12-05 12:13 KST] done V2b_align_rgbdt_630demos_imagenet_s44
 [12-05 12:13 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_early_s44 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-05 16:31 KST] done V2b_align_rgb_630demos_imagenet_s44
+[12-05 16:55 KST] done V2b_align_rgbt_630demos_imagenet_s44
+[12-06 03:13 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_s44
+[12-06 05:43 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_early_s44

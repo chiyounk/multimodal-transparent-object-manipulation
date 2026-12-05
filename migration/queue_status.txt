@@ -149,10 +149,10 @@ V2b_align_rgbdt_630demos_hcg2a_cue_s43 | bench-v2-worktree | done
 V2b_align_rgbdt_630demos_hcg2a_cue_early_s43 | bench-v2-worktree | done
 V2b_align_rgbdt_630demos_imagenet_s44 | bench-v2-worktree | done
 V2b_align_rgbd_630demos_imagenet_s44 | bench-v2-worktree | done
-V2b_align_rgbt_630demos_imagenet_s44 | bench-v2-worktree | running at the stop (finishes on the old server)
-V2b_align_rgb_630demos_imagenet_s44 | bench-v2-worktree | running at the stop (finishes on the old server)
-V2b_align_rgbdt_630demos_hcg2a_cue_s44 | bench-v2-worktree | running at the stop (finishes on the old server)
-V2b_align_rgbdt_630demos_hcg2a_cue_early_s44 | bench-v2-worktree | running at the stop (finishes on the old server)
+V2b_align_rgbt_630demos_imagenet_s44 | bench-v2-worktree | done
+V2b_align_rgb_630demos_imagenet_s44 | bench-v2-worktree | done
+V2b_align_rgbdt_630demos_hcg2a_cue_s44 | bench-v2-worktree | done
+V2b_align_rgbdt_630demos_hcg2a_cue_early_s44 | bench-v2-worktree | done
 V2b_two_rgbdt_700demos_imagenet_s42 | bench-v2-worktree | not started
 V2b_two_rgbd_700demos_imagenet_s42 | bench-v2-worktree | not started
 V2b_two_rgbt_700demos_imagenet_s42 | bench-v2-worktree | not started

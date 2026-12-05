@@ -22,7 +22,7 @@ recreated at these commits (the tips at the stop; later result commits only add 
 | worktree folder | branch | commit |
 |---|---|---|
 | `multimodal-transparent-object-manipulation` (main checkout) | `exp/demo-scale` | latest |
-| `bench-v2-worktree` | `exp/bench-v2` | 34cc3e3 or later |
+| `bench-v2-worktree` | `exp/bench-v2` | latest |
 | `grid-bench-worktree` | `exp/grid-bench` | 4e829b3 |
 | `place-bench-worktree` | `exp/place-bench` | c4a7687 |
 | `fusion-vis-worktree` (holds the queue in `data/runs/`) | `exp/fusion-vis` | 3ee625e |
@@ -70,16 +70,12 @@ runs of the two servers must not be pooled as seeds; record the date of the move
 
 ## 5. State at the stop
 
-Running, finishing on the old server (times KST):
+The four runs alive at the stop finished on the old server (KST): `V2b_align_rgb_630demos_imagenet_s44` 12/5 16:31,
+`V2b_align_rgbt_630demos_imagenet_s44` 12/5 16:55, `V2b_align_rgbdt_630demos_hcg2a_cue_s44` 12/6 03:13,
+`V2b_align_rgbdt_630demos_hcg2a_cue_early_s44` 12/6 05:43. Their results are committed, and T2 is complete with its
+fixed read-out (`results/hard_scenario/v2/readout.txt`). `queue_status.txt` and `fv_queue.log` here are as of 12/6 06:00.
 
-| run | GPU | ends |
-|---|---|---|
-| `V2b_align_rgb_630demos_imagenet_s44` | 3 | 12/5 ~16:00 (evaluating) |
-| `V2b_align_rgbt_630demos_imagenet_s44` | 2 | 12/5 ~17:00 (evaluating) |
-| `V2b_align_rgbdt_630demos_hcg2a_cue_s44` | 1 | 12/6 ~03:00 (epoch 62 of 201 at the stop) |
-| `V2b_align_rgbdt_630demos_hcg2a_cue_early_s44` | 0 | 12/6 ~06:00 (epoch 31 of 201 at the stop) |
-
-With these, T2 has all its main runs. Not started (95 lines, in queue order): T3 (19), T1 comparison runs (MulSA,
+Not started (95 lines, in queue order): T3 (19), T1 comparison runs (MulSA,
 sensor dropout, second policy with and without the cue, MS-Bot, single-sensor experts, restored depth: 24), T1
 left-out cells (9), first-version left-out sets (7), first-version place seeds (10), first-version second policy (6),
 first-version oracle (4), first-version demo curve (12), the warm-content sensitivity runs of the draft level (4).
