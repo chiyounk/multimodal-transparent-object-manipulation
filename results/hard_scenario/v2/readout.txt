@@ -93,7 +93,94 @@ Plain rgbdt trained and tested on V2b_place_noglass, seed 42, 1320 episodes: suc
 
 # T2: V2b_align, 630 demos, seeds [42, 43, 44], test sets j_cells11, k_cells11_heldout
 
-Without a finished evaluation of every seed, left out: ['plain rgbdt', 'plain rgbd', 'plain rgbt', 'plain rgb', '`cue`', 'one network']
+## 1. Macro average per seed
+
+| run | seed 42 | seed 43 | seed 44 | mean | standard deviation |
+|---|---|---|---|---|---|
+| plain rgbdt | 0.540 | 0.558 | 0.532 | 0.543 | 0.013 |
+| plain rgbd | 0.515 | 0.531 | 0.527 | 0.524 | 0.008 |
+| plain rgbt | 0.421 | 0.395 | 0.396 | 0.404 | 0.015 |
+| plain rgb | 0.395 | 0.391 | 0.374 | 0.387 | 0.011 |
+| `cue` | 0.848 | 0.855 | 0.851 | 0.851 | 0.003 |
+| one network | 0.819 | 0.820 | 0.817 | 0.819 | 0.002 |
+
+## 2. Success per cell over the seeds, and the best baseline of every cell
+
+| cell | plain rgbdt | plain rgbd | plain rgbt | plain rgb | `cue` | one network | best baseline | which |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.731 | 0.736 | 0.589 | 0.567 | 0.897 | 0.908 | 0.736 | plain rgbd |
+| 1 | 0.769 | 0.725 | 0.203 | 0.219 | 0.939 | 0.919 | 0.769 | plain rgbdt |
+| 2 | 0.503 | 0.461 | 0.631 | 0.606 | 0.892 | 0.903 | 0.631 | plain rgbt |
+| 3 | 0.786 | 0.769 | 0.672 | 0.606 | 0.900 | 0.886 | 0.786 | plain rgbdt |
+| 4 | 0.217 | 0.250 | 0.253 | 0.217 | 0.800 | 0.686 | 0.253 | plain rgbt |
+| 5 | 0.692 | 0.619 | 0.217 | 0.186 | 0.900 | 0.894 | 0.692 | plain rgbdt |
+| 6 | 0.458 | 0.389 | 0.594 | 0.575 | 0.922 | 0.906 | 0.594 | plain rgbt |
+| 7 | 0.339 | 0.317 | 0.414 | 0.417 | 0.819 | 0.825 | 0.417 | plain rgb |
+| 8 | 0.614 | 0.636 | 0.178 | 0.231 | 0.800 | 0.756 | 0.636 | plain rgbd |
+| 9 | 0.217 | 0.233 | 0.222 | 0.217 | 0.589 | 0.456 | 0.233 | plain rgbd |
+| 10 | 0.650 | 0.631 | 0.472 | 0.414 | 0.903 | 0.867 | 0.650 | plain rgbdt |
+| macro average | 0.543 | 0.524 | 0.404 | 0.387 | 0.851 | 0.819 | 0.582 | |
+
+Cells in which no run is at 0.30: none. Open cells of the task: none.
+
+## 3. `cue` against the best baseline of every cell
+
+| cell | `cue` | best baseline | only `cue` succeeds / only the baseline | p | |
+|---|---|---|---|---|---|
+| 0 | 0.897 | 0.736 (plain rgbd) | 71 / 13 | 7.9e-11 | above |
+| 1 | 0.939 | 0.769 (plain rgbdt) | 76 / 15 | 5.5e-11 | above |
+| 2 | 0.892 | 0.631 (plain rgbt) | 112 / 18 | 8.9e-18 | above |
+| 3 | 0.900 | 0.786 (plain rgbdt) | 69 / 28 | 3.8e-05 | above |
+| 4 | 0.800 | 0.253 (plain rgbt) | 206 / 9 | 9.1e-50 | above |
+| 5 | 0.900 | 0.692 (plain rgbdt) | 87 / 12 | 3.4e-15 | above |
+| 6 | 0.922 | 0.594 (plain rgbt) | 131 / 13 | 1e-25 | above |
+| 7 | 0.819 | 0.417 (plain rgb) | 157 / 12 | 2.2e-33 | above |
+| 8 | 0.800 | 0.636 (plain rgbd) | 82 / 23 | 6e-09 | above |
+| 9 | 0.589 | 0.233 (plain rgbd) | 157 / 29 | 1.8e-22 | above |
+| 10 | 0.903 | 0.650 (plain rgbdt) | 109 / 18 | 4.6e-17 | above |
+
+Cells below their best baseline: none; above: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]. Macro average 0.851 against the highest baseline 0.543 (plain rgbdt). "Better in nearly every case" holds for `cue` on T2.
+
+## 4. `cue` against plain rgbdt and against the one network
+
+`cue` against plain rgbdt: 0.851 against 0.543; only the first succeeds in 1385 episodes, only the second in 166, p = 1.5e-239; cells above: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], below: none
+`cue` against one network: 0.851 against 0.819; only the first succeeds in 350 episodes, only the second in 222, p = 9.7e-08; cells above: [4, 9], below: none
+one network against plain rgbdt: 0.819 against 0.543; only the first succeeds in 1286 episodes, only the second in 195, p = 3.8e-197; cells above: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], below: none
+
+## 5. Generalisation sets
+
+**new combinations** (l_cells15_new, m_cells15_new_heldout)
+
+| run | seed 42 | seed 43 | seed 44 | mean |
+|---|---|---|---|---|
+| plain rgbdt | 0.628 | 0.622 | 0.621 | 0.624 |
+| plain rgbd | 0.618 | 0.601 | 0.612 | 0.610 |
+| plain rgbt | 0.492 | 0.477 | 0.501 | 0.490 |
+| plain rgb | 0.482 | 0.465 | 0.477 | 0.474 |
+| `cue` | 0.889 | 0.904 | 0.891 | 0.895 |
+| one network | 0.885 | 0.884 | 0.878 | 0.883 |
+
+`cue` against plain rgbdt: 0.895 against 0.624; only the first succeeds in 1209 episodes, only the second in 144, p = 6.3e-210; cells above: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], below: none
+`cue` against one network: 0.895 against 0.883; only the first succeeds in 225 episodes, only the second in 177, p = 0.019; cells above: [3, 6, 14], below: none
+
+**unseen objects** (u_cells11_unseen)
+
+| run | seed 42 | seed 43 | seed 44 | mean |
+|---|---|---|---|---|
+| plain rgbdt | 0.548 | 0.570 | 0.539 | 0.553 |
+| plain rgbd | 0.521 | 0.568 | 0.556 | 0.548 |
+| plain rgbt | 0.435 | 0.436 | 0.442 | 0.438 |
+| plain rgb | 0.421 | 0.409 | 0.424 | 0.418 |
+| `cue` | 0.862 | 0.880 | 0.856 | 0.866 |
+| one network | 0.845 | 0.841 | 0.852 | 0.846 |
+
+`cue` against plain rgbdt: 0.866 against 0.553; only the first succeeds in 703 episodes, only the second in 82, p = 7e-124; cells above: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], below: none
+`cue` against one network: 0.866 against 0.846; only the first succeeds in 133 episodes, only the second in 93, p = 0.0093; cells above: [4, 9], below: [2]
+
+
+## 6. The layout reference (the glass in no image)
+
+Plain rgbdt trained and tested on V2b_align_noglass, seed 42, 1320 episodes: success 0.225. Next to it, the cells of the task in which one sensor alone shows the glass faintly (7, 8, 9) are those in which a run's success can come from the layout.
 
 # T3: V2b_two, 700 demos, seeds [42, 43, 44], test sets j_pairs12, k_pairs12_heldout
 
