@@ -1908,6 +1908,27 @@ fold; the other arrays are links to the demo set; checked: its depth is `train_d
 those of the demos); the fit on all demos is `data/dr/V2b_place_700/restore.pt`. The three runs of the reference
 (command 4) are put in the queue with the other runs of this section, after the tuning.
 
+## 16. The move to another machine (12/12)
+
+*12/12 15:13 KST: the queue continues on a cloud machine with one NVIDIA L40S (46 GB), 16 CPU cores and 124 GB of RAM;
+every line started from then on runs there, the first being `V2b_two_rgbdt_700demos_imagenet_s42`.* The code is the same
+commits (restored from a bundle of the repository), the Python environment the same package versions, the demo sets,
+fitted cues and checkpoints copied, not made again. Up to three runs share the GPU at once (at most one per GPU before).
+
+*Check before pooling (README step 4 of the move): one finished run evaluated again on the new machine.* The last
+checkpoint of `V2b_align_rgb_630demos_imagenet_s44` on test set `j_cells11`, 660 episodes (files in
+`move_check_1212/`):
+
+| | success | episodes with the same success | only the old machine succeeds | only the new one succeeds |
+|---|---|---|---|---|
+| old machine (committed) | 257/660 = 0.389 | 647 of 660 | 8 | 5 |
+| new machine | 254/660 = 0.385 | | | |
+
+The 660 scenes are the same (object, cell, positions and visibility of every seed). The difference is -0.005 (95% CI
++-0.053; McNemar exact p = 0.58). The evaluation does not fix the noise of the policy's sampling and lets cuDNN pick
+its algorithms (`cudnn.benchmark`), so an episode near the edge can change between two evaluations on one machine too;
+the 13 episodes that differ are of that size. Runs of the two machines are pooled as seeds.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),
