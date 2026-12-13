@@ -1379,7 +1379,8 @@ episodes:
 `cue` and the one network on every task: 201 epochs, 1e-4. The 201-epoch settings are used as chosen (decision of the
 user of 11/30 03:21 KST, above). With them, as listed before the tuning had a result: self-attention fusion, sensor
 dropout and the plain runs of section 15 (the experts for depth and thermal, the reference with restored depth) take
-the setting of plain rgbdt; the second policy keeps 101 epochs and the rate of its config in both arms.
+the setting of plain rgbdt; the second policy keeps 101 epochs and the rate of its config in both arms. *Changed on 12/14: from
+then on `cue` and the one network train 101 epochs as well (section 17).*
 
 *What the table shows besides the choice (a description, not fixed in advance; nothing is decided on it).* Within a
 policy the four settings are 0.02 to 0.03 apart; at the same setting plain rgbdt is 0.2 to 0.3 below the other two and
@@ -1928,6 +1929,36 @@ The 660 scenes are the same (object, cell, positions and visibility of every see
 +-0.053; McNemar exact p = 0.58). The evaluation does not fix the noise of the policy's sampling and lets cuDNN pick
 its algorithms (`cudnn.benchmark`), so an episode near the edge can change between two evaluations on one machine too;
 the 13 episodes that differ are of that size. Runs of the two machines are pooled as seeds.
+
+## 17. `cue` and the one network trained 101 epochs (decision of the user, 12/14)
+
+*From 12/14 01:19 KST every run of `cue` and of the one network that has not started trains 101 epochs at 1e-4, as
+long as the plain baselines.* For both policies this is the tuning's setting of 101 epochs at 1e-4 (T1, seed 42,
+validation episodes): `cue` 0.852 against 0.862 with 201 epochs, the one network 0.782 against 0.795. Changed lines
+(12): T3 `cue` and the one network for seeds 42, 43 and 44, and the six runs with cells left out (`nosingle`). The
+learning rate and everything else are as listed in section 13. The T1 and T2 runs of `cue` and the one network (three
+seeds each) were trained with 201 epochs and stay where they are. The user will have them trained again with 101
+epochs later; until then, any table that pools 101-epoch and 201-epoch runs says so.
+
+Two runs start again from the beginning, and their folders are kept but not used:
+- *T3 `cue`, seed 42:* it had trained 28 of 201 epochs and was stopped. It runs again with 101 epochs (folder
+  `data/runs/V2b_two_rgbdt_700demos_hcg2_cue_s42_e201_stopped1214`).
+- *T3 one network, seed 42 (`V2b_two_rgbdt_700demos_hcg2_cue_early_s42`):* it ran out of GPU memory at epoch 0
+  (12/13 16:49 KST) because four trainings were on the GPU at once. The cause was in the queue, not the run (folder
+  `..._oom1213`).
+
+*What the 201-epoch runs already show (a description; nothing is decided on it).* In-training rollouts at epoch 100
+and epoch 200, mean of three seeds (55 episodes per rollout on T1, 66 on T2):
+
+| | epoch 100 | epoch 200 |
+|---|---|---|
+| T1 `cue` | 0.830 | 0.830 |
+| T1 one network | 0.800 | 0.830 |
+| T2 `cue` | 0.848 | 0.854 |
+| T2 one network | 0.808 | 0.798 |
+
+Epoch 100 of a 201-epoch run is not the same as a 101-epoch run, because the learning rate there is still about half
+its peak.
 
 ## Files
 
