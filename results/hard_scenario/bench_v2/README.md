@@ -1960,6 +1960,62 @@ and epoch 200, mean of three seeds (55 episodes per rollout on T1, 66 on T2):
 Epoch 100 of a 201-epoch run is not the same as a 101-epoch run, because the learning rate there is still about half
 its peak.
 
+## 18. MS-Bot as its official code has it (12/21, written before its three runs start)
+
+*Why.* On 12/21 the baselines of part B and section 15 were checked against their sources. MS-Bot has official code
+(github.com/GeWu-Lab/MS-Bot: `models/model_pour.py`, `models/backbone.py`, `train_pour.py`, `dataloader.py`); the
+version of the first version (`policy/msbot_encoder.py`, `policy/msbot_place.py`) was written from the paper's text,
+without it. On `L0_vis` that version was at 0.156 over three seeds with a plateau of the gate loss for a third of the
+run (`../lit_base/README.md`). It differs from the official code in four places:
+
+| | official code | first version |
+|---|---|---|
+| input of the gate | the state token detached: the gate loss trains the gate only | not detached: the gate loss also trains the state tokenizer and the image encoders |
+| gate loss | lambda * mean over the batch and the stages of g * w | lambda * mean over the batch of the sum over the stages (S = 4 times stronger) |
+| stage term of the query | beta z_state + (1 - beta) g @ stage_tokens | the second term divided by S (4 times weaker) |
+| soft constraint near a stage change | the old and the new stage are free from gamma frames before the change to 5 after it; the others are constrained | every stage is free within one step of a change |
+
+Also official, and taken here: no gate loss and no stage injection during the warm-up (one epoch), a single linear
+layer as the gate and as the state tokenizer, every sensor's feature projected to 128 before it is a token, a
+cross-attention of dimension 128 with 8 heads and no bias in its query, key and value maps, followed by a projection;
+beta 0.5, random attention blur 0.25, lambda 5 (the official pouring script).
+
+*New files only* (`policy/msbot_encoder.py`, `policy/msbot_place.py` and their configs are not changed, and the first
+version's runs stay reproducible): `policy/msbot_official.py`, `policy/config/train_glass_msbot_official_place_unet_image.yaml`,
+`policy/config/task/glass_pick_stage_place_official.yaml`, `policy/train_msbot_official_place.sh`. The composed config
+(`--cfg job`) differs from that of `policy/train_msbot_place.sh` in the classes of the policy, the encoder and the
+dataset, in `dim: 128` and in the config names, and in nothing else.
+
+*What still differs from the official code, because the benchmark fixes it for every policy or the setup lacks it.*
+- The action head is the denoiser of Diffusion Policy conditioned on [fused token ; joints] (official: an MLP over
+  discrete actions), and training follows the benchmark's protocol (101 epochs, the optimizer, schedule and learning
+  rate of plain rgbdt, the last checkpoint).
+- The state token reads the last observation step's sensor tokens and the joints of both observation steps where the
+  official code reads the last frame's tokens and an LSTM over the action history; there is no weight prompt (the
+  pouring task's target weight).
+- The stages are the four of the place task (section "MS-Bot on T1", `policy/msbot_place.py`), by a rule on the
+  demonstrated actions as the official code's are (its stages are those of its own tasks).
+- The window of the soft constraint. Officially 15 frames before a change and 5 from it (`--gamma 15`, `i + 5`), in
+  demos of 5 Hz whose shortest stage has about 60 frames (the official example of pouring: stages of 92, 62, 137 and
+  62 frames). Here it is scaled to the shortest stage (grasp, 8 frames at 10 Hz): 2 frames before a change and 1 from
+  it. On the 700 demos 6300 of 80538 frames have a stage freed besides their own; the gate is constrained on 2.9 of
+  the 3 other stages per frame on average (2.6 in grasp).
+- The stage tokens. Officially they are set after the warm-up epoch from one pass over the training set in eval mode;
+  here they are the mean state token of every stage over the last quarter of the warm-up's training forwards (over
+  all of the warm-up for a stage that the last quarter lacks).
+
+*Start test (no number of it is a result).* On the 22 demos of `data/start_test/sim_demos_V2b_place_22.zarr`: two
+epochs of three steps with the warm-up set to two steps. All four stages had frames in the warm-up and their tokens
+were set; the gate loss joins after the warm-up (training loss about 1.15 before, 2.1 after: a near-uniform gate
+gives 5 x 0.19); the checkpoint was evaluated on two episodes of `j_cells11` and of `u_cells11_unseen` (the `stage` key
+is zero at evaluation). Outputs in `data/start_test/runs/msbot_official` and `data/start_test/eval/msbot_official`.
+
+*Runs.* The three lines of MS-Bot on T1 keep their names (`V2b_place_rgbdt_700demos_msbot_s<seed>`, the names the
+read-out expects) and everything listed in section "MS-Bot on T1" but `TRAIN=policy/train_msbot_official_place.sh`.
+The version written from the paper's text is not run on T1. The lines are at the end of the queue (moved there on
+12/21 while this was checked). The first version's number of MS-Bot (0.156 on `L0_vis`) is of the other
+implementation and is not put next to these.
+
 ## Files
 
 `real_data/glass_visibility.py` (real sensors), `sim/measure_visibility.py` (the simulator, same functions),

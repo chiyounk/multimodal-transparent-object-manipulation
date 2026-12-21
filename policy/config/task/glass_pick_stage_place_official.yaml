@@ -1,0 +1,11 @@
+# glass_pick_stage for a place task, MS-Bot as its official code has it (policy/msbot_official.py): the `stage` key
+# holds the stage of the four of the place (reach, grasp, carry, release) and the bit mask of the stages the soft
+# constraint frees near a stage change. Everything else is glass_pick_stage.
+defaults:
+  - glass_pick_stage
+  - _self_
+
+name: glass_pick_stage_place_official
+
+dataset:
+  _target_: policy.msbot_official.GlassPlaceStageOfficialDataset
