@@ -1,0 +1,52 @@
+# The left-out cells on T1: V2b_place, 400 demos without cells 4 to 9, seeds [42, 43, 44], test sets j_cells11, k_cells11_heldout
+
+Episodes per run: 1320, 720 in the cells left out and 600 in the cells of the training set. Cell 9 is the open cell of T1.
+
+## Success
+
+| run | demos | cells left out | left out without cell 9 | cell 9 | cells of the training set | cell 0 | cell 1 | cell 2 | cell 3 | cell 4 | cell 5 | cell 6 | cell 7 | cell 8 | cell 9 | cell 10 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| plain rgbdt | 400 | 0.300 | 0.348 | 0.061 | 0.705 | 0.981 | 0.947 | 0.083 | 0.975 | 0.031 | 0.967 | 0.053 | 0.047 | 0.642 | 0.061 | 0.539 |
+| `cue` | 400 | 0.662 | 0.750 | 0.222 | 0.914 | 0.967 | 0.900 | 0.850 | 0.989 | 0.592 | 0.936 | 0.856 | 0.825 | 0.542 | 0.222 | 0.867 |
+| one network | 400 | 0.488 | 0.586 | 0.000 | 0.945 | 0.992 | 0.972 | 0.861 | 0.994 | 0.008 | 0.964 | 0.850 | 0.778 | 0.328 | 0.000 | 0.906 |
+| plain rgbdt | 700 | 0.358 | 0.405 | 0.122 | 0.765 | 0.989 | 0.994 | 0.139 | 0.989 | 0.092 | 0.983 | 0.106 | 0.117 | 0.728 | 0.122 | 0.714 |
+| `cue` | 700 | 0.713 | 0.813 | 0.214 | 0.949 | 0.989 | 0.958 | 0.919 | 0.981 | 0.692 | 0.961 | 0.889 | 0.900 | 0.625 | 0.214 | 0.897 |
+| one network | 700 | 0.626 | 0.737 | 0.072 | 0.949 | 0.997 | 0.983 | 0.853 | 0.992 | 0.339 | 0.975 | 0.892 | 0.817 | 0.661 | 0.072 | 0.919 |
+
+| run | demos | seed 42: left out | seed 43: left out | seed 44: left out | seed 42: training set | seed 43: training set | seed 44: training set |
+|---|---|---|---|---|---|---|---|
+| plain rgbdt | 400 | 0.290 | 0.318 | 0.292 | 0.697 | 0.715 | 0.703 |
+| `cue` | 400 | 0.665 | 0.656 | 0.665 | 0.915 | 0.918 | 0.910 |
+| one network | 400 | 0.494 | 0.483 | 0.486 | 0.947 | 0.943 | 0.945 |
+
+## 1. `cue` against the one network (both trained on the 400 demos)
+
+- cells left out: `cue` 0.662 against the one network 0.488; only the first succeeds in 485 episodes, only the second in 109, p = 1.5e-57: **above**; cells above: [4, 8, 9], below: [5]
+- cells of the training set: `cue` 0.914 against the one network 0.945; only the first succeeds in 45 episodes, only the second in 100, p = 5.7e-06: **below**; cells above: none, below: [0, 1, 10]
+
+"With two sensors blind at once for the first time, `cue` is above the one network": **holds**.
+
+## 2. Against plain rgbdt (all trained on the 400 demos)
+
+`cue`:
+- cells left out: `cue` 0.662 against plain rgbdt 0.300; only the first succeeds in 900 episodes, only the second in 118, p = 1.2e-149: **above**; cells above: [4, 6, 7, 9], below: [8]
+- cells of the training set: `cue` 0.914 against plain rgbdt 0.705; only the first succeeds in 444 episodes, only the second in 67, p = 3e-69: **above**; cells above: [2, 10], below: [1]
+
+one network:
+- cells left out: one network 0.488 against plain rgbdt 0.300; only the first succeeds in 584 episodes, only the second in 178, p = 3.1e-51: **above**; cells above: [6, 7], below: [8, 9]
+- cells of the training set: one network 0.945 against plain rgbdt 0.705; only the first succeeds in 461 episodes, only the second in 29, p = 3.4e-101: **above**; cells above: [2, 3, 10], below: none
+
+## 3. What leaving the cells out costs: trained on the 400 demos against trained on the 700
+
+plain rgbdt:
+- cells left out: plain rgbdt on 400 0.300 against plain rgbdt on 700 0.358; only the first succeeds in 93 episodes, only the second in 218, p = 1e-12: **below**; cells above: none, below: [4, 6, 7, 8, 9]
+- cells of the training set: plain rgbdt on 400 0.705 against plain rgbdt on 700 0.765; only the first succeeds in 52 episodes, only the second in 160, p = 5.6e-14: **below**; cells above: none, below: [1, 2, 10]
+
+`cue`:
+- cells left out: `cue` on 400 0.662 against `cue` on 700 0.713; only the first succeeds in 175 episodes, only the second in 286, p = 2.6e-07: **below**; cells above: none, below: [4, 7, 8]
+- cells of the training set: `cue` on 400 0.914 against `cue` on 700 0.949; only the first succeeds in 61 episodes, only the second in 123, p = 5.7e-06: **below**; cells above: none, below: [1, 2]
+
+one network:
+- cells left out: one network on 400 0.488 against one network on 700 0.626; only the first succeeds in 83 episodes, only the second in 381, p = 1.2e-46: **below**; cells above: none, below: [4, 8, 9]
+- cells of the training set: one network on 400 0.945 against one network on 700 0.949; only the first succeeds in 57 episodes, only the second in 64, p = 0.59: **not separated**; cells above: none, below: none
+
