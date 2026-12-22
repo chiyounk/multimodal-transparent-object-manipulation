@@ -1940,7 +1940,7 @@ learning rate and everything else are as listed in section 13. The T1 and T2 run
 seeds each) were trained with 201 epochs and stay where they are. The user will have them trained again with 101
 epochs later; until then, any table that pools 101-epoch and 201-epoch runs says so.
 
-*The 101-epoch runs of T1 and T2 (queued 12/23 05:10 KST, decision of the user).* Twelve runs: `cue` and the one
+*The 101-epoch runs of T1 and T2 (queued 12/23 05:00 KST, decision of the user).* Twelve runs: `cue` and the one
 network on T1 and T2, seeds 42, 43 and 44. Each command line is the one of its 201-epoch run with `EPOCHS=101`, and
 the name gets `_e101` before the seed (e.g. `V2b_place_rgbdt_700demos_hcg2_cue_e101_s42`,
 `V2b_align_rgbdt_630demos_hcg2a_cue_early_e101_s43`). The 201-epoch runs keep their folders. The seed-42 tuning runs
