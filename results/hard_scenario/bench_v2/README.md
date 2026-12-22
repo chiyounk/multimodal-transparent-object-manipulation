@@ -1379,7 +1379,8 @@ episodes:
 `cue` and the one network on every task: 201 epochs, 1e-4. The 201-epoch settings are used as chosen (decision of the
 user of 11/30 03:21 KST, above). With them, as listed before the tuning had a result: self-attention fusion, sensor
 dropout and the plain runs of section 15 (the experts for depth and thermal, the reference with restored depth) take
-the setting of plain rgbdt; the second policy keeps 101 epochs and the rate of its config in both arms.
+the setting of plain rgbdt; the second policy keeps 101 epochs and the rate of its config in both arms. *Changed on 12/14: from
+then on `cue` and the one network train 101 epochs as well (section 17).*
 
 *What the table shows besides the choice (a description, not fixed in advance; nothing is decided on it).* Within a
 policy the four settings are 0.02 to 0.03 apart; at the same setting plain rgbdt is 0.2 to 0.3 below the other two and
@@ -1907,6 +1908,120 @@ depth only. The demo set with restored depth is `results/data/sim_demos_V2b_plac
 fold; the other arrays are links to the demo set; checked: its depth is `train_depth.npy`, its colour and actions are
 those of the demos); the fit on all demos is `data/dr/V2b_place_700/restore.pt`. The three runs of the reference
 (command 4) are put in the queue with the other runs of this section, after the tuning.
+
+## 16. The move to another machine (12/12)
+
+*12/12 15:13 KST: the queue continues on a cloud machine with one NVIDIA L40S (46 GB), 16 CPU cores and 124 GB of RAM;
+every line started from then on runs there, the first being `V2b_two_rgbdt_700demos_imagenet_s42`.* The code is the same
+commits (restored from a bundle of the repository), the Python environment the same package versions, the demo sets,
+fitted cues and checkpoints copied, not made again. Up to three runs share the GPU at once (at most one per GPU before).
+
+*Check before pooling (README step 4 of the move): one finished run evaluated again on the new machine.* The last
+checkpoint of `V2b_align_rgb_630demos_imagenet_s44` on test set `j_cells11`, 660 episodes (files in
+`move_check_1212/`):
+
+| | success | episodes with the same success | only the old machine succeeds | only the new one succeeds |
+|---|---|---|---|---|
+| old machine (committed) | 257/660 = 0.389 | 647 of 660 | 8 | 5 |
+| new machine | 254/660 = 0.385 | | | |
+
+The 660 scenes are the same (object, cell, positions and visibility of every seed). The difference is -0.005 (95% CI
++-0.053; McNemar exact p = 0.58). The evaluation does not fix the noise of the policy's sampling and lets cuDNN pick
+its algorithms (`cudnn.benchmark`), so an episode near the edge can change between two evaluations on one machine too;
+the 13 episodes that differ are of that size. Runs of the two machines are pooled as seeds.
+
+## 17. `cue` and the one network trained 101 epochs (decision of the user, 12/14)
+
+*From 12/14 01:19 KST every run of `cue` and of the one network that has not started trains 101 epochs at 1e-4, as
+long as the plain baselines.* For both policies this is the tuning's setting of 101 epochs at 1e-4 (T1, seed 42,
+validation episodes): `cue` 0.852 against 0.862 with 201 epochs, the one network 0.782 against 0.795. Changed lines
+(12): T3 `cue` and the one network for seeds 42, 43 and 44, and the six runs with cells left out (`nosingle`). The
+learning rate and everything else are as listed in section 13. The T1 and T2 runs of `cue` and the one network (three
+seeds each) were trained with 201 epochs and stay where they are. The user will have them trained again with 101
+epochs later; until then, any table that pools 101-epoch and 201-epoch runs says so.
+
+*The 101-epoch runs of T1 and T2 (queued 12/23 05:00 KST, decision of the user).* Twelve runs: `cue` and the one
+network on T1 and T2, seeds 42, 43 and 44. Each command line is the one of its 201-epoch run with `EPOCHS=101`, and
+the name gets `_e101` before the seed (e.g. `V2b_place_rgbdt_700demos_hcg2_cue_e101_s42`,
+`V2b_align_rgbdt_630demos_hcg2a_cue_early_e101_s43`). The 201-epoch runs keep their folders. The seed-42 tuning runs
+`..._e101_lr1e-4_s42` have the same setting but were evaluated on the validation episodes only; they are not these
+runs. Once the twelve are done, the tables of T1 and T2 use them, and the 201-epoch numbers move to a note.
+
+Two runs start again from the beginning, and their folders are kept but not used:
+- *T3 `cue`, seed 42:* it had trained 28 of 201 epochs and was stopped. It runs again with 101 epochs (folder
+  `data/runs/V2b_two_rgbdt_700demos_hcg2_cue_s42_e201_stopped1214`).
+- *T3 one network, seed 42 (`V2b_two_rgbdt_700demos_hcg2_cue_early_s42`):* it ran out of GPU memory at epoch 0
+  (12/13 16:49 KST) because four trainings were on the GPU at once. The cause was in the queue, not the run (folder
+  `..._oom1213`).
+
+*What the 201-epoch runs already show (a description; nothing is decided on it).* In-training rollouts at epoch 100
+and epoch 200, mean of three seeds (55 episodes per rollout on T1, 66 on T2):
+
+| | epoch 100 | epoch 200 |
+|---|---|---|
+| T1 `cue` | 0.830 | 0.830 |
+| T1 one network | 0.800 | 0.830 |
+| T2 `cue` | 0.848 | 0.854 |
+| T2 one network | 0.808 | 0.798 |
+
+Epoch 100 of a 201-epoch run is not the same as a 101-epoch run, because the learning rate there is still about half
+its peak.
+
+## 18. MS-Bot as its official code has it (12/21, written before its three runs start)
+
+*Why.* On 12/21 the baselines of part B and section 15 were checked against their sources. MS-Bot has official code
+(github.com/GeWu-Lab/MS-Bot: `models/model_pour.py`, `models/backbone.py`, `train_pour.py`, `dataloader.py`); the
+version of the first version (`policy/msbot_encoder.py`, `policy/msbot_place.py`) was written from the paper's text,
+without it. On `L0_vis` that version was at 0.156 over three seeds with a plateau of the gate loss for a third of the
+run (`../lit_base/README.md`). It differs from the official code in four places:
+
+| | official code | first version |
+|---|---|---|
+| input of the gate | the state token detached: the gate loss trains the gate only | not detached: the gate loss also trains the state tokenizer and the image encoders |
+| gate loss | lambda * mean over the batch and the stages of g * w | lambda * mean over the batch of the sum over the stages (S = 4 times stronger) |
+| stage term of the query | beta z_state + (1 - beta) g @ stage_tokens | the second term divided by S (4 times weaker) |
+| soft constraint near a stage change | the old and the new stage are free from gamma frames before the change to 5 after it; the others are constrained | every stage is free within one step of a change |
+
+Also official, and taken here: no gate loss and no stage injection during the warm-up (one epoch), a single linear
+layer as the gate and as the state tokenizer, every sensor's feature projected to 128 before it is a token, a
+cross-attention of dimension 128 with 8 heads and no bias in its query, key and value maps, followed by a projection;
+beta 0.5, random attention blur 0.25, lambda 5 (the official pouring script).
+
+*New files only* (`policy/msbot_encoder.py`, `policy/msbot_place.py` and their configs are not changed, and the first
+version's runs stay reproducible): `policy/msbot_official.py`, `policy/config/train_glass_msbot_official_place_unet_image.yaml`,
+`policy/config/task/glass_pick_stage_place_official.yaml`, `policy/train_msbot_official_place.sh`. The composed config
+(`--cfg job`) differs from that of `policy/train_msbot_place.sh` in the classes of the policy, the encoder and the
+dataset, in `dim: 128` and in the config names, and in nothing else.
+
+*What still differs from the official code, because the benchmark fixes it for every policy or the setup lacks it.*
+- The action head is the denoiser of Diffusion Policy conditioned on [fused token ; joints] (official: an MLP over
+  discrete actions), and training follows the benchmark's protocol (101 epochs, the optimizer, schedule and learning
+  rate of plain rgbdt, the last checkpoint).
+- The state token reads the last observation step's sensor tokens and the joints of both observation steps where the
+  official code reads the last frame's tokens and an LSTM over the action history; there is no weight prompt (the
+  pouring task's target weight).
+- The stages are the four of the place task (section "MS-Bot on T1", `policy/msbot_place.py`), by a rule on the
+  demonstrated actions as the official code's are (its stages are those of its own tasks).
+- The window of the soft constraint. Officially 15 frames before a change and 5 from it (`--gamma 15`, `i + 5`), in
+  demos of 5 Hz whose shortest stage has about 60 frames (the official example of pouring: stages of 92, 62, 137 and
+  62 frames). Here it is scaled to the shortest stage (grasp, 8 frames at 10 Hz): 2 frames before a change and 1 from
+  it. On the 700 demos 6300 of 80538 frames have a stage freed besides their own; the gate is constrained on 2.9 of
+  the 3 other stages per frame on average (2.6 in grasp).
+- The stage tokens. Officially they are set after the warm-up epoch from one pass over the training set in eval mode;
+  here they are the mean state token of every stage over the last quarter of the warm-up's training forwards (over
+  all of the warm-up for a stage that the last quarter lacks).
+
+*Start test (no number of it is a result).* On the 22 demos of `data/start_test/sim_demos_V2b_place_22.zarr`: two
+epochs of three steps with the warm-up set to two steps. All four stages had frames in the warm-up and their tokens
+were set; the gate loss joins after the warm-up (training loss about 1.15 before, 2.1 after: a near-uniform gate
+gives 5 x 0.19); the checkpoint was evaluated on two episodes of `j_cells11` and of `u_cells11_unseen` (the `stage` key
+is zero at evaluation). Outputs in `data/start_test/runs/msbot_official` and `data/start_test/eval/msbot_official`.
+
+*Runs.* The three lines of MS-Bot on T1 keep their names (`V2b_place_rgbdt_700demos_msbot_s<seed>`, the names the
+read-out expects) and everything listed in section "MS-Bot on T1" but `TRAIN=policy/train_msbot_official_place.sh`.
+The version written from the paper's text is not run on T1. The lines are at the end of the queue (moved there on
+12/21 while this was checked). The first version's number of MS-Bot (0.156 on `L0_vis`) is of the other
+implementation and is not put next to these.
 
 ## Files
 

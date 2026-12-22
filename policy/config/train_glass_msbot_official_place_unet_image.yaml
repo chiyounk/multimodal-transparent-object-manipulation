@@ -1,0 +1,19 @@
+# The stage-guided fusion baseline (MS-Bot) on a place task as its official code has it (policy/msbot_official.py):
+# the gate reads the state token detached, no division of the stage term, the gate loss as a mean over the stages,
+# the official soft constraint, single linear state tokenizer and gate, tokens of dimension 128. Everything else is
+# train_glass_msbot_unet_image (Diffusion Policy head and the benchmark's training protocol).
+defaults:
+  - train_glass_msbot_unet_image
+  - override task: glass_pick_stage_place_official
+  - _self_
+
+name: train_glass_msbot_official_place_unet_image
+exp_name: "msbot_official_place_rgbdt"
+
+policy:
+  _target_: policy.msbot_official.StageFusionOfficialDiffusionPolicy
+  gate_weight: 5.0             # lambda of the gate loss (official pouring script: 5.0)
+  obs_encoder:
+    _target_: policy.msbot_official.StageFusionOfficialObsEncoder
+    dim: 128                   # the official tokens' dimension
+    warmup_steps: 1124         # one epoch of the 700 demos of V2b_place (official: one epoch); then the stage tokens are set

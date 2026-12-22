@@ -1,0 +1,322 @@
+[11-23 08:53 KST] queue runner started
+data/runs/fv_queue.sh: line 28: data/runs/fv_cap.txt: No such file or directory
+[11-23 11:31 KST] start L0_vis_rgbdt_700demos_fusion_kp_seed43 on GPU 1 (in @PROJECTS@/fusion-vis-worktree)
+[11-23 11:48 KST] start L0_vis_rgbdt_700demos_fusion_kp_seed44 on GPU 0 (in @PROJECTS@/fusion-vis-worktree)
+[11-23 13:34 KST] start L0_vis_rgbdt_700demos_hcg_cue_early on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-23 17:03 KST] done L0_vis_rgbdt_700demos_fusion_kp_seed43
+[11-23 17:03 KST] start L0_vis_rgbdt_700demos_hcg_full_seed43 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-23 17:20 KST] done L0_vis_rgbdt_700demos_hcg_cue_early
+[11-23 17:20 KST] start L0_vis_rgbdt_700demos_hcg_full_seed44 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-23 17:25 KST] done L0_vis_rgbdt_700demos_fusion_kp_seed44
+[11-23 17:25 KST] start L0_vis_rgbdt_700demos_hcg_cue_nogate on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-23 21:07 KST] done L0_vis_rgbdt_700demos_hcg_full_seed43
+[11-23 21:07 KST] start evalnew_batch1 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-23 21:24 KST] done L0_vis_rgbdt_700demos_hcg_full_seed44
+[11-23 21:24 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_cue on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-23 21:31 KST] done L0_vis_rgbdt_700demos_hcg_cue_nogate
+[11-23 21:31 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_full on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-23 23:04 KST] done evalnew_batch1
+[11-23 23:04 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_cue_early on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-23 23:49 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_cue
+[11-23 23:49 KST] start L0_vis_rgbdt_400demos_nosingle_imagenet on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-23 23:59 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_full
+[11-23 23:59 KST] start L0_vis_rgbdt_700demos_hcg_cue_mapgate on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-24 01:39 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_cue_early
+[11-24 01:39 KST] start L0_vis_rgbdt_700demos_dp_aux on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-24 02:26 KST] done L0_vis_rgbdt_400demos_nosingle_imagenet
+[11-24 02:26 KST] start L0_vis_rgbdt_700demos_fusion_kp_scratch on GPU 3 (in @PROJECTS@/fusion-vis-worktree)
+[11-24 03:57 KST] done L0_vis_rgbdt_700demos_hcg_cue_mapgate
+[11-24 03:57 KST] start L0_vis_rgbdt_700demos_fusion_kp_frozen on GPU 0 (in @PROJECTS@/fusion-vis-worktree)
+[11-24 05:36 KST] done L0_vis_rgbdt_700demos_dp_aux
+[11-24 05:36 KST] start L0_vis_rgbd_700demos_fusion_kp on GPU 1 (in @PROJECTS@/fusion-vis-worktree)
+[11-24 07:45 KST] done L0_vis_rgbdt_700demos_fusion_kp_frozen
+[11-24 07:45 KST] start evalnew_controls on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-24 08:00 KST] done L0_vis_rgbdt_700demos_fusion_kp_scratch
+[11-24 08:00 KST] start L0_vis_place_rgbdt_700demos_imagenet on GPU 3 (in @PROJECTS@/place-bench-worktree)
+[11-24 09:50 KST] done evalnew_controls
+[11-24 09:50 KST] start L0_vis_place_rgbd_700demos_imagenet on GPU 0 (in @PROJECTS@/place-bench-worktree)
+[11-24 11:01 KST] done L0_vis_rgbd_700demos_fusion_kp
+[11-24 11:01 KST] start L0_vis_place_rgbt_700demos_imagenet on GPU 1 (in @PROJECTS@/place-bench-worktree)
+[11-24 15:24 KST] done L0_vis_place_rgbdt_700demos_imagenet
+[11-24 15:24 KST] start L0_vis_place_rgb_700demos_imagenet on GPU 3 (in @PROJECTS@/place-bench-worktree)
+[11-24 15:40 KST] done L0_vis_place_rgbd_700demos_imagenet
+[11-24 16:44 KST] done L0_vis_place_rgbt_700demos_imagenet
+[11-24 19:48 KST] done L0_vis_place_rgb_700demos_imagenet
+[11-24 19:48 KST] queue empty, nothing running: exit
+[11-25 01:27 KST] queue runner started
+[11-25 01:27 KST] start ell_L0_vis_rgbdt_700demos_imagenet on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 01:29 KST] start ell_L0_vis_rgbdt_700demos_hcg_cue on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 01:30 KST] start ell_L0_vis_rgbd_700demos_imagenet on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-25 01:32 KST] start ell_L0_vis_rgbdt_700demos_hcg_full on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 01:58 KST] done ell_L0_vis_rgbdt_700demos_hcg_cue
+[11-25 01:58 KST] start ell_L0_vis_rgbt_700demos_imagenet on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 02:03 KST] done ell_L0_vis_rgbdt_700demos_imagenet
+[11-25 02:03 KST] start ell_L0_vis_rgb_700demos_imagenet on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 02:21 KST] done ell_L0_vis_rgbdt_700demos_hcg_full
+[11-25 02:32 KST] done ell_L0_vis_rgbt_700demos_imagenet
+[11-25 02:33 KST] done ell_L0_vis_rgbd_700demos_imagenet
+[11-25 02:33 KST] start L0_vis_place_rgbdt_700demos_hcg2_full on GPU 1 (in @PROJECTS@/place-bench-worktree)
+[11-25 02:34 KST] start L0_vis_place_rgbdt_700demos_hcg2_cue on GPU 2 (in @PROJECTS@/place-bench-worktree)
+[11-25 02:36 KST] done ell_L0_vis_rgb_700demos_imagenet
+[11-25 02:36 KST] start L0_vis_place_rgbdt_700demos_hcg_cue on GPU 0 (in @PROJECTS@/place-bench-worktree)
+[11-25 02:37 KST] start L0_vis_place_rgbdt_700demos_hcg2_blind on GPU 3 (in @PROJECTS@/place-bench-worktree)
+[11-25 06:18 KST] done L0_vis_place_rgbdt_700demos_hcg2_blind
+[11-25 06:18 KST] start L0_vis_rgbdt_700demos_mulsa on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:06 KST] done L0_vis_place_rgbdt_700demos_hcg_cue
+[11-25 11:06 KST] start ell_L0_vis_rgbdt_700demos_imagenet_seed43 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:07 KST] done L0_vis_place_rgbdt_700demos_hcg2_cue
+[11-25 11:07 KST] start ell_L0_vis_rgbd_700demos_imagenet_seed43 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:09 KST] done L0_vis_place_rgbdt_700demos_hcg2_full
+[11-25 11:09 KST] start ell_L0_vis_rgbt_700demos_imagenet_seed43 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:30 KST] done L0_vis_rgbdt_700demos_mulsa
+[11-25 11:30 KST] start ell_L0_vis_rgb_700demos_imagenet_seed43 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:39 KST] done ell_L0_vis_rgbdt_700demos_imagenet_seed43
+[11-25 11:39 KST] start ell_L0_vis_rgbdt_700demos_hcg_full_seed43 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:41 KST] done ell_L0_vis_rgbd_700demos_imagenet_seed43
+[11-25 11:41 KST] start ell_L0_vis_rgbdt_700demos_imagenet_seed44 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-25 11:42 KST] done ell_L0_vis_rgbt_700demos_imagenet_seed43
+[11-25 11:42 KST] start ell_L0_vis_rgbd_700demos_imagenet_seed44 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:03 KST] done ell_L0_vis_rgb_700demos_imagenet_seed43
+[11-25 12:03 KST] start ell_L0_vis_rgbt_700demos_imagenet_seed44 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:09 KST] done ell_L0_vis_rgbdt_700demos_hcg_full_seed43
+[11-25 12:09 KST] start ell_L0_vis_rgb_700demos_imagenet_seed44 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:14 KST] done ell_L0_vis_rgbdt_700demos_imagenet_seed44
+[11-25 12:14 KST] start ell_L0_vis_rgbdt_700demos_hcg_full_seed44 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:15 KST] done ell_L0_vis_rgbd_700demos_imagenet_seed44
+[11-25 12:15 KST] start ell_L0_vis_rgbdt_700demos_hcg_cue_early on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:35 KST] done ell_L0_vis_rgbt_700demos_imagenet_seed44
+[11-25 12:35 KST] start ell_L0_vis_rgbdt_700demos_hcg_cue_nogate on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:42 KST] done ell_L0_vis_rgb_700demos_imagenet_seed44
+[11-25 12:42 KST] done ell_L0_vis_rgbdt_700demos_hcg_full_seed44
+[11-25 12:42 KST] start ell_L0_vis_rgbdt_700demos_hcg_cue_mapgate on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:43 KST] start ell_L0_vis_rgbdt_700demos_mulsa on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-25 12:45 KST] done ell_L0_vis_rgbdt_700demos_hcg_cue_early
+[11-25 12:45 KST] start ell_L0_vis_rgbdt_700demos_hcg_blind on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 13:07 KST] done ell_L0_vis_rgbdt_700demos_hcg_cue_nogate
+[11-25 13:07 KST] start ell_L0_vis_rgbdt_700demos_dp_aux on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 13:12 KST] done ell_L0_vis_rgbdt_700demos_hcg_blind
+[11-25 13:12 KST] start ell_L0_vis_rgbdt_400demos_nosingle_hcg_cue on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 13:14 KST] done ell_L0_vis_rgbdt_700demos_hcg_cue_mapgate
+[11-25 13:14 KST] start ell_L0_vis_rgbdt_400demos_nosingle_hcg_cue_early on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 13:16 KST] done ell_L0_vis_rgbdt_700demos_mulsa
+[11-25 13:16 KST] start L0_vis_rgbdt_700demos_msbot on GPU 2 (in @PROJECTS@/fusion-vis-worktree)
+[11-25 13:41 KST] done ell_L0_vis_rgbdt_700demos_dp_aux
+[11-25 13:41 KST] start L0_vis_rgbdt_700demos_hcg_cue_seed43 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 13:42 KST] done ell_L0_vis_rgbdt_400demos_nosingle_hcg_cue
+[11-25 13:42 KST] start L0_vis_rgbdt_700demos_hcg_cue_early_seed43 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 13:48 KST] done ell_L0_vis_rgbdt_400demos_nosingle_hcg_cue_early
+[11-25 13:48 KST] start L0_vis_rgbdt_700demos_dropout_imagenet on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 18:47 KST] done L0_vis_rgbdt_700demos_msbot
+[11-25 18:47 KST] start L0_vis_rgbdt_700demos_hcg_cue_seed44 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-25 19:10 KST] done L0_vis_rgbdt_700demos_hcg_cue_seed43
+[11-25 19:10 KST] start L0_vis_rgbdt_700demos_hcg_cue_early_seed44 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-25 19:16 KST] done L0_vis_rgbdt_700demos_hcg_cue_early_seed43
+[11-25 19:16 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_cue_seed43 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 19:28 KST] done L0_vis_rgbdt_700demos_dropout_imagenet
+[11-25 19:28 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_cue_early_seed43 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 22:48 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_cue_seed43
+[11-25 22:48 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_cue_seed44 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-25 23:02 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_cue_early_seed43
+[11-25 23:02 KST] start L0_vis_rgbdt_400demos_nosingle_hcg_cue_early_seed44 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-25 23:59 KST] done L0_vis_rgbdt_700demos_hcg_cue_seed44
+[11-25 23:59 KST] start L0_vis_rgbdt_700demos_fusion_kp_warm on GPU 2 (in @PROJECTS@/fusion-vis-worktree)
+[11-26 00:25 KST] done L0_vis_rgbdt_700demos_hcg_cue_early_seed44
+[11-26 00:25 KST] start L0_vis_rgbdt_700demos_fusion_kp_anchor on GPU 3 (in @PROJECTS@/fusion-vis-worktree)
+[11-26 02:09 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_cue_early_seed44
+[11-26 02:09 KST] start L0_vis_rgbdt_700demos_fusion_kp_gatesup on GPU 0 (in @PROJECTS@/fusion-vis-worktree)
+[11-26 02:28 KST] done L0_vis_rgbdt_400demos_nosingle_hcg_cue_seed44
+[11-26 02:28 KST] start L0_vis_rgbdt_700demos_fusion_kp_aug on GPU 1 (in @PROJECTS@/fusion-vis-worktree)
+[11-26 05:18 KST] done L0_vis_rgbdt_700demos_fusion_kp_warm
+[11-26 05:18 KST] start L0_vis_rgbdt_700demos_fusion_global on GPU 2 (in @PROJECTS@/fusion-vis-worktree)
+[11-26 06:52 KST] done L0_vis_rgbdt_700demos_fusion_kp_anchor
+[11-26 06:52 KST] start L0_vis_rgbdt_700demos_fusion_kp_stx on GPU 3 (in @PROJECTS@/fusion-vis-worktree)
+[11-26 08:25 KST] done L0_vis_rgbdt_700demos_fusion_kp_gatesup
+[11-26 08:43 KST] done L0_vis_rgbdt_700demos_fusion_kp_aug
+[11-26 11:15 KST] done L0_vis_rgbdt_700demos_fusion_global
+[11-26 11:15 KST] start L0_vis_rgbdt_700demos_mulsa_seed43 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-26 15:57 KST] done L0_vis_rgbdt_700demos_mulsa_seed43
+[11-26 15:57 KST] start V2_place_rgbdt_700demos_imagenet on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-26 17:45 KST] done L0_vis_rgbdt_700demos_fusion_kp_stx
+[11-26 17:45 KST] start V2_place_rgbd_700demos_imagenet on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-26 22:43 KST] done V2_place_rgbdt_700demos_imagenet
+[11-26 22:43 KST] start V2_two_rgbdt_700demos_imagenet on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-27 01:37 KST] done V2_place_rgbd_700demos_imagenet
+[11-27 01:37 KST] start V2_place_rgbdt_700demos_hcg2_cue on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-27 08:51 KST] done V2_place_rgbdt_700demos_hcg2_cue
+[11-27 08:51 KST] start V2_align_rgbdt_700demos_imagenet on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-27 12:20 KST] done V2_two_rgbdt_700demos_imagenet
+[11-27 12:20 KST] start V2_align_rgbdt_700demos_hcg2a_cue on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-27 15:15 KST] start V2_place_rgbdt_700demos_hcg2_cue_early on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[11-27 15:17 KST] start V2_place_rgbt_430demos_thermal_imagenet on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[11-27 16:34 KST] done V2_align_rgbdt_700demos_imagenet
+[11-27 16:34 KST] start L0_vis_rgbdt_700demos_mulsa_seed44 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-27 19:56 KST] done V2_place_rgbt_430demos_thermal_imagenet
+[11-27 19:56 KST] start L0_vis_rgbdt_700demos_dropout_imagenet_seed43 on GPU 1 (in @PROJECTS@/grid-bench-worktree)
+[11-27 21:41 KST] done V2_align_rgbdt_700demos_hcg2a_cue
+[11-27 21:41 KST] start L0_vis_rgbdt_700demos_dropout_imagenet_seed44 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-27 22:13 KST] done L0_vis_rgbdt_700demos_mulsa_seed44
+[11-27 22:13 KST] start L0_vis_rgbdt_700demos_msbot_seed43 on GPU 3 (in @PROJECTS@/fusion-vis-worktree)
+[11-27 23:46 KST] done V2_place_rgbdt_700demos_hcg2_cue_early
+[11-27 23:46 KST] start L0_vis_rgbdt_700demos_msbot_seed44 on GPU 0 (in @PROJECTS@/fusion-vis-worktree)
+[11-28 01:20 KST] done L0_vis_rgbdt_700demos_dropout_imagenet_seed43
+[11-28 01:20 KST] start V2b_place_rgbdt_700demos_hcg2_cue on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[11-28 03:06 KST] done L0_vis_rgbdt_700demos_dropout_imagenet_seed44
+[11-28 03:32 KST] done L0_vis_rgbdt_700demos_msbot_seed43
+[11-28 03:32 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-28 04:55 KST] done L0_vis_rgbdt_700demos_msbot_seed44
+[11-28 04:55 KST] start V2b_place_rgbdt_700demos_imagenet on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[11-28 09:02 KST] done V2b_place_rgbdt_700demos_hcg2_cue
+[11-28 09:02 KST] start V2b_place_rgbd_700demos_imagenet on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[11-28 11:18 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early
+[11-28 11:18 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 11:41 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue
+[11-28 11:41 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_early on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 12:04 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_early
+[11-28 12:04 KST] start newell_L0_vis_rgbdt_700demos_imagenet on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 12:34 KST] done newell_L0_vis_rgbdt_700demos_imagenet
+[11-28 12:34 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_seed43 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 12:41 KST] done V2b_place_rgbdt_700demos_imagenet
+[11-28 12:41 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_early_seed43 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-28 12:56 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_seed43
+[11-28 12:56 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_seed44 on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 13:04 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_early_seed43
+[11-28 13:04 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_early_seed44 on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-28 13:20 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_seed44
+[11-28 13:20 KST] start newell_L0_vis_rgbdt_700demos_hcg_full on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 13:29 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_early_seed44
+[11-28 13:29 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_mapgate on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-28 13:43 KST] done newell_L0_vis_rgbdt_700demos_hcg_full
+[11-28 13:43 KST] start newell_L0_vis_rgbdt_700demos_hcg_cue_nogate on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 13:53 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_mapgate
+[11-28 13:53 KST] start newell_L0_vis_rgbdt_700demos_dp_aux on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-28 14:11 KST] done newell_L0_vis_rgbdt_700demos_hcg_cue_nogate
+[11-28 14:11 KST] start newell_L0_vis_rgbdt_700demos_mulsa on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 14:24 KST] done newell_L0_vis_rgbdt_700demos_dp_aux
+[11-28 14:24 KST] start newell_L0_vis_rgbdt_700demos_dropout_imagenet on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-28 14:37 KST] done V2b_place_rgbd_700demos_imagenet
+[11-28 14:37 KST] start newell_L0_vis_rgbdt_700demos_msbot on GPU 1 (in @PROJECTS@/fusion-vis-worktree)
+[11-28 14:40 KST] done newell_L0_vis_rgbdt_700demos_mulsa
+[11-28 14:40 KST] start ell_L0_vis_rgbdt_400demos_nosingle_imagenet on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 14:54 KST] done newell_L0_vis_rgbdt_700demos_dropout_imagenet
+[11-28 14:54 KST] start L0_vis_rgbdt_490demos_nopair_hcg_cue on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-28 15:08 KST] done newell_L0_vis_rgbdt_700demos_msbot
+[11-28 15:22 KST] done ell_L0_vis_rgbdt_400demos_nosingle_imagenet
+[11-28 15:22 KST] start L0_vis_rgbdt_500demos_nofaint_hcg_cue on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-28 15:27 KST] start V2b_place_rgbdt_700demos_imagenet_e201_lr1e-4_s42 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[11-28 18:32 KST] done L0_vis_rgbdt_490demos_nopair_hcg_cue
+[11-28 18:32 KST] start V2b_place_rgbdt_700demos_hcg2_cue_e201_lr1e-4_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[11-28 20:59 KST] done L0_vis_rgbdt_500demos_nofaint_hcg_cue
+[11-28 20:59 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_e201_lr1e-4_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-29 05:07 KST] done V2b_place_rgbdt_700demos_imagenet_e201_lr1e-4_s42
+[11-29 05:07 KST] start V2b_place_rgbdt_700demos_imagenet_e201_lr3e-4_s42 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[11-29 06:51 KST] start V2b_place_rgbdt_700demos_hcg2_cue_e201_lr3e-4_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-29 08:24 KST] done V2b_place_rgbdt_700demos_hcg2_cue_e201_lr1e-4_s42
+[11-29 08:24 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_e201_lr3e-4_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[11-29 14:13 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_e201_lr1e-4_s42
+[11-29 14:13 KST] start V2b_place_rgbdt_700demos_imagenet_e101_lr1e-4_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-29 21:01 KST] done V2b_place_rgbdt_700demos_imagenet_e201_lr3e-4_s42
+[11-29 21:01 KST] start V2b_place_rgbdt_700demos_hcg2_cue_e101_lr1e-4_s42 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[11-29 23:01 KST] done V2b_place_rgbdt_700demos_hcg2_cue_e201_lr3e-4_s42
+[11-29 23:01 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_e101_lr1e-4_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-30 00:13 KST] done V2b_place_rgbdt_700demos_imagenet_e101_lr1e-4_s42
+[11-30 00:13 KST] start V2b_place_rgbdt_700demos_imagenet_e101_lr3e-4_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-30 00:29 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_e201_lr3e-4_s42
+[11-30 00:29 KST] start V2b_place_rgbdt_700demos_hcg2_cue_e101_lr3e-4_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[11-30 05:25 KST] done V2b_place_rgbdt_700demos_hcg2_cue_e101_lr1e-4_s42
+[11-30 07:15 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_e101_lr1e-4_s42
+[11-30 07:15 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_e101_lr3e-4_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-30 08:18 KST] done V2b_place_rgbdt_700demos_imagenet_e101_lr3e-4_s42
+[11-30 08:18 KST] start L0_vis_rgbdt_490demos_nopair_hcg_cue_early on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-30 08:31 KST] done V2b_place_rgbdt_700demos_hcg2_cue_e101_lr3e-4_s42
+[11-30 08:31 KST] start L0_vis_rgbdt_500demos_nofaint_hcg_cue_early on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-30 11:50 KST] done L0_vis_rgbdt_490demos_nopair_hcg_cue_early
+[11-30 11:50 KST] start L0_vis_rgbdt_490demos_nopair_imagenet on GPU 3 (in @PROJECTS@/grid-bench-worktree)
+[11-30 12:07 KST] done L0_vis_rgbdt_500demos_nofaint_hcg_cue_early
+[11-30 12:07 KST] start L0_vis_rgbdt_500demos_nofaint_imagenet on GPU 0 (in @PROJECTS@/grid-bench-worktree)
+[11-30 14:16 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_e101_lr3e-4_s42
+[11-30 14:16 KST] start L0_vis_rgbdt_490demos_nopair_hcg_cue_seed43 on GPU 2 (in @PROJECTS@/grid-bench-worktree)
+[11-30 15:43 KST] done L0_vis_rgbdt_500demos_nofaint_imagenet
+[11-30 15:43 KST] start V2b_place_rgbdt_700demos_imagenet_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[11-30 15:55 KST] done L0_vis_rgbdt_490demos_nopair_imagenet
+[11-30 15:55 KST] start V2b_place_rgbd_700demos_imagenet_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[11-30 17:36 KST] done L0_vis_rgbdt_490demos_nopair_hcg_cue_seed43
+[11-30 17:36 KST] start V2b_place_rgbt_700demos_imagenet_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[11-30 23:10 KST] done V2b_place_rgbd_700demos_imagenet_s42
+[11-30 23:10 KST] start V2b_place_rgb_700demos_imagenet_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-01 00:51 KST] done V2b_place_rgbt_700demos_imagenet_s42
+[12-01 00:51 KST] start V2b_place_rgbdt_700demos_hcg2_cue_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-01 00:52 KST] done V2b_place_rgbdt_700demos_imagenet_s42
+[12-01 00:53 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-01 05:22 KST] done V2b_place_rgb_700demos_imagenet_s42
+[12-01 05:22 KST] start V2b_place_noglass_rgbdt_700demos_imagenet_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-01 13:30 KST] start V2b_place_rgbdt_700demos_imagenet_s43 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[12-01 13:46 KST] done V2b_place_noglass_rgbdt_700demos_imagenet_s42
+[12-01 13:46 KST] start V2b_place_rgbd_700demos_imagenet_s43 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-01 16:46 KST] done V2b_place_rgbdt_700demos_hcg2_cue_s42
+[12-01 16:46 KST] start V2b_place_rgbt_700demos_imagenet_s43 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-01 16:58 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_s42
+[12-01 16:58 KST] start V2b_place_rgb_700demos_imagenet_s43 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-01 21:26 KST] done V2b_place_rgbd_700demos_imagenet_s43
+[12-01 21:26 KST] start V2b_place_rgbdt_700demos_hcg2_cue_s43 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-01 23:08 KST] done V2b_place_rgbdt_700demos_imagenet_s43
+[12-01 23:08 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_s43 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[12-01 23:27 KST] done V2b_place_rgb_700demos_imagenet_s43
+[12-01 23:27 KST] start V2b_place_rgbdt_700demos_imagenet_s44 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-02 00:28 KST] done V2b_place_rgbt_700demos_imagenet_s43
+[12-02 00:28 KST] start V2b_place_rgbd_700demos_imagenet_s44 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-02 08:53 KST] done V2b_place_rgbd_700demos_imagenet_s44
+[12-02 10:13 KST] done V2b_place_rgbdt_700demos_imagenet_s44
+[12-02 13:10 KST] start V2b_place_rgbt_700demos_imagenet_s44 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-02 13:49 KST] done V2b_place_rgbdt_700demos_hcg2_cue_s43
+[12-02 13:49 KST] start V2b_place_rgb_700demos_imagenet_s44 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-02 14:14 KST] start V2b_place_rgbdt_700demos_hcg2_cue_s44 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-02 15:54 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_s43
+[12-02 15:54 KST] start V2b_place_rgbdt_700demos_hcg2_cue_early_s44 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[12-02 20:20 KST] done V2b_place_rgb_700demos_imagenet_s44
+[12-02 20:20 KST] start V2b_align_rgbdt_630demos_imagenet_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-02 20:55 KST] done V2b_place_rgbt_700demos_imagenet_s44
+[12-02 20:55 KST] start V2b_align_rgbd_630demos_imagenet_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-03 05:12 KST] done V2b_align_rgbd_630demos_imagenet_s42
+[12-03 05:12 KST] start V2b_align_rgbt_630demos_imagenet_s42 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-03 06:39 KST] done V2b_align_rgbdt_630demos_imagenet_s42
+[12-03 07:16 KST] done V2b_place_rgbdt_700demos_hcg2_cue_s44
+[12-03 07:16 KST] start V2b_align_rgb_630demos_imagenet_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-03 08:42 KST] done V2b_place_rgbdt_700demos_hcg2_cue_early_s44
+[12-03 08:42 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_s42 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[12-03 09:10 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_early_s42 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-03 09:33 KST] FAILED V2b_align_rgbt_630demos_imagenet_s42: no process and no result
+[12-03 12:09 KST] start V2b_align_rgbt_630demos_imagenet_s42_evalonly on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-03 13:34 KST] done V2b_align_rgb_630demos_imagenet_s42
+[12-03 13:34 KST] start V2b_align_noglass_rgbdt_630demos_imagenet_s42 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-03 15:08 KST] done V2b_align_rgbt_630demos_imagenet_s42_evalonly
+[12-03 15:08 KST] start V2b_align_rgbdt_630demos_imagenet_s43 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-03 21:17 KST] FAILED V2b_align_noglass_rgbdt_630demos_imagenet_s42: no process and no result
+[12-03 22:29 KST] FAILED V2b_align_rgbdt_630demos_hcg2a_cue_s42: no process and no result
+[12-04 01:29 KST] done V2b_align_rgbdt_630demos_imagenet_s43
+[12-04 01:29 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_s42_evalonly on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-04 01:30 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_early_s42
+[12-04 01:30 KST] start V2b_align_noglass_rgbdt_630demos_imagenet_s42_evalonly on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-04 02:49 KST] done V2b_align_noglass_rgbdt_630demos_imagenet_s42_evalonly
+[12-04 03:16 KST] start V2b_align_rgbd_630demos_imagenet_s43 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-04 05:29 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_s42_evalonly
+[12-04 07:46 KST] start V2b_align_rgbt_630demos_imagenet_s43 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-04 10:53 KST] done V2b_align_rgbd_630demos_imagenet_s43
+[12-04 10:53 KST] start V2b_align_rgb_630demos_imagenet_s43 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-04 14:40 KST] done V2b_align_rgbt_630demos_imagenet_s43
+[12-04 14:40 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_s43 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-04 17:32 KST] done V2b_align_rgb_630demos_imagenet_s43
+[12-04 18:11 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_early_s43 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-05 01:59 KST] start V2b_align_rgbdt_630demos_imagenet_s44 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-05 02:00 KST] start V2b_align_rgbd_630demos_imagenet_s44 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[12-05 08:40 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_s43
+[12-05 09:23 KST] start V2b_align_rgbt_630demos_imagenet_s44 on GPU 2 (in @PROJECTS@/bench-v2-worktree)
+[12-05 10:09 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_early_s43
+[12-05 10:09 KST] start V2b_align_rgb_630demos_imagenet_s44 on GPU 3 (in @PROJECTS@/bench-v2-worktree)
+[12-05 10:19 KST] done V2b_align_rgbd_630demos_imagenet_s44
+[12-05 10:19 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_s44 on GPU 1 (in @PROJECTS@/bench-v2-worktree)
+[12-05 12:13 KST] done V2b_align_rgbdt_630demos_imagenet_s44
+[12-05 12:13 KST] start V2b_align_rgbdt_630demos_hcg2a_cue_early_s44 on GPU 0 (in @PROJECTS@/bench-v2-worktree)
+[12-05 16:31 KST] done V2b_align_rgb_630demos_imagenet_s44
+[12-05 16:55 KST] done V2b_align_rgbt_630demos_imagenet_s44
+[12-06 03:13 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_s44
+[12-06 05:43 KST] done V2b_align_rgbdt_630demos_hcg2a_cue_early_s44
